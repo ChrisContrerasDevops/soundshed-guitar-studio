@@ -6,7 +6,7 @@ vi.mock("../ts/practiceTool/tab/alphaTabLoader.js", () => ({
   alphaTabVendorUrl: (file: string) => `juce://juce.backend/dist/vendor/alphatab/${file}`,
 }));
 
-import { closeScore, getScoreViewState, goToScoreBar, mountTabView, openScore, setScoreZoom, setTabReference, showTrack } from "../ts/practiceTool/tab/tabView.js";
+import { closeScore, getScoreViewState, goToScoreBar, mountTabView, openScore, setScoreZoom, setTabReference, setPlaybackMode, showTrack } from "../ts/practiceTool/tab/tabView.js";
 
 function event() {
   const listeners: ((...args: unknown[]) => void)[] = [];
@@ -31,7 +31,7 @@ const namespace = {
 let scroll: ReturnType<typeof vi.fn>;
 let onError: ReturnType<typeof vi.fn>;
 beforeEach(() => {
-  closeScore(); setTabReference(null); setScoreZoom(0.9);
+  closeScore(); setPlaybackMode("reference"); setTabReference(null); setScoreZoom(0.9);
   FakeApi.instances = [];
   document.body.innerHTML = '<div id="viewport"><div id="score"></div></div>';
   scroll = vi.fn();

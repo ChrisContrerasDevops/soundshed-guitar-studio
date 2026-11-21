@@ -96,8 +96,8 @@ rechaza vacíos y archivos de más de 16 MiB, con comprobación previa del tama�
 base64 en el flujo de arrastre. La UI interpreta el contenido. No se introduce
 otro contrato ni persistencia en paralelo.
 
-alphaTab usa `PlayerMode.EnabledExternalMedia`: no hay soundfont ni síntesis de
-partitura. Un cursor puede seguir el transporte existente; el MVP también admite
+En la base y Fase 1 alphaTab usa `PlayerMode.EnabledExternalMedia`: no hay
+soundfont ni síntesis de partitura. Un cursor puede seguir el transporte existente; el MVP también admite
 vista estática sin referencia. El modo externo no significa que el visor carezca
 de efectos sobre el transporte: hay solicitudes de seek/play/pause que deben
 mantener sus salvaguardas actuales y probarse.
@@ -139,6 +139,53 @@ La prueba en WKWebView confirmó scripts, worker y Bravura locales bajo `juce:`;
 el Standalone confirmó importación/persistencia/respuesta y SVG con su bridge real.
 La continuidad con hardware y la incidencia de arranque están delimitadas en
 [validación](validation.md). No se añadió ninguna dependencia de producto.
+
+## Reproducción de Fase 2 (2026-11-21)
+
+[ADR 0003](../adr/0003-alphasynth-score-playback.md) amplía la frontera de Fase 1.
+Se conserva una sola `AlphaTabApi`, el parser, renderizador, almacenamiento y bridge.
+`tabView.ts` cambia el reproductor con `updateSettings`: `EnabledSynthesizer` para
+las notas, `EnabledExternalMedia` para seguir referencias. No se usa `Automatic`,
+que podría elegir una pista de audio embebida del archivo GP.
+
+```mermaid
+flowchart LR
+    Score[Modelo alphaTab existente] --> MIDI[AlphaSynth: worker MIDI]
+    SF[SONiVOX local] --> MIDI
+    MIDI --> Worklet[AudioWorklet / Web Audio]
+    Worklet --> System[Salida predeterminada macOS]
+    MIDI --> Cursor[Posición y cursor del mismo visor]
+    Controls[Play / Pause / Stop / posición GP] --> MIDI
+    Guitar[Guitarra] --> DSP[Motor SoundShed sin cambios]
+    DSP --> Device[Dispositivo seleccionado en JUCE]
+```
+
+- `scorePlayer.ts` supervisa SoundFont, disponibilidad, transporte y errores.
+  Descarga local abortable; espera máxima de carga de 20 s y vigilancia de progreso
+  de 10 s, porque algunos errores Web Audio solo se registran dentro de alphaTab.
+  `playerReady` exige MIDI y banco listos; Play llama sincrónicamente a `api.play()`
+  dentro del gesto del usuario. No se reproduce automáticamente.
+- `playbackControls.ts` muestra controles propios y estados. Pause conserva tiempo,
+  Stop vuelve a cero y el slider busca en milisegundos. La selección de pista sigue
+  siendo visual: suenan las pistas según el MIDI del documento.
+- En modo Guitar Pro se excluyen los puntos de sincronización externos del tiempo
+  del sintetizador y se ignoran cambios de referencia. Al volver a Follow reference
+  se restauran sus puntos y el handler heredado; no se envían órdenes al backing
+  track durante cambios de modo/cierre. No cambia el esquema persistido.
+- Cerrar/reemplazar destruye la API; cambiar modo destruye solo el player anterior.
+  Se cancelan solicitudes, suscripciones y timers propios. alphaTab libera de forma
+  asíncrona el worker y AudioContext; las pruebas esperan su finalización.
+  Retry audio reconstruye el player manteniendo la notación y sin autoplay.
+- `copy-vendor.js` añade el SF2, sus avisos/procedencia y texto Apache-2.0. El bundle
+  contiene diez assets vendor; no cambian manifests, lockfiles ni dependencias.
+
+WKWebView bajo `juce://juce.backend` usó efectivamente AudioWorklet y produjo PCM.
+El fallback ScriptProcessor integrado de alphaTab no se ejercitó en este Mac.
+El usuario confirmó escucha, controles y cursor en el Standalone. No hay ruta de
+AlphaSynth al mixer JUCE ni selección de dispositivo nueva: escuchar guitarra y
+partitura en una misma interfaz requiere que la salida macOS y la del host sean
+compatibles. No se enumeran dispositivos ni se pide permiso de micrófono para
+sintetizar. La continuidad simultánea con guitarra sigue pendiente de hardware.
 
 ## Compilación y dependencias
 

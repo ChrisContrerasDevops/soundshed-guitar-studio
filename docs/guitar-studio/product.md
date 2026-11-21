@@ -23,7 +23,8 @@ parte de la base y no deben sufrir cambios incidentales.
 | Partitura sin backing track | Documentada como vista estática | Flujo principal, sin servicios remotos |
 | Recuperar partitura vinculada a proyecto/referencia | Implementado | Conservar compatibilidad y comprobar recall |
 | Cursor y sincronización con backing track/YouTube | Implementados upstream | Preservar; no requisito de sincronización nueva |
-| Audio sintetizado de partitura, edición/exportación GP | No forman parte del visor actual | Fuera del MVP |
+| Audio sintetizado de partitura | AlphaSynth integrado en Fase 2 | Incremento autorizado descrito abajo |
+| Edición/exportación GP | No implementadas | Fuera del alcance |
 | Visor Nano Q nativo | No implementado | Fuera del MVP |
 
 La presencia de código no equivale a aceptación: consultar los resultados de
@@ -38,10 +39,9 @@ no se promete fidelidad de todos los efectos de Guitar Pro por la extensión.
 La visualización local no dependerá de cuenta, CDN, backend nuevo ni conexión.
 Se mantienen los límites de importación y la persistencia existentes.
 
-Abrir Guitar Pro no reproduce sus notas: el visor no incorpora Play/Pausa propio
-ni síntesis de instrumentos. Los controles de reproducción heredados actúan sobre
-el backing track o vídeo de referencia. La reproducción autónoma de la partitura
-requiere una especificación posterior y no forma parte de esta Fase 1.
+En Fase 1 abrir Guitar Pro no reproducía sus notas: no había Play/Pause propio.
+Los controles heredados actuaban sobre backing track/vídeo. Fase 2 amplía esa
+frontera con transporte de notas independiente, especificado a continuación.
 
 Flujo: iniciar Standalone → elegir dispositivo y preset existentes → abrir Score
 desde la navegación principal → Open Guitar Pro y archivo local → seleccionar
@@ -60,8 +60,36 @@ y el arrastre comprueba 16 MiB antes de leer bytes. Se permiten identificadores
 opcionales de solicitud en los mensajes existentes para correlacionar respuestas;
 no cambia el formato persistido ni la responsabilidad de parsing/render de la UI.
 
-No se añaden un lector propio, JVM, sintetizador, cambios de motor, editor musical,
+Fuera de la síntesis autorizada en Fase 2, no se añaden lector propio, JVM, cambios
+del motor DSP, editor musical,
 exportación, grabación nueva, sincronización nueva, servicios en nube ni soporte de
 visor Nano Q. Las capacidades heredadas fuera del MVP no se eliminan ni desactivan.
 El nombre Guitar Studio identifica este trabajo; no autoriza todavía rebranding del
 binario ni uso de marcas/servicios de SoundShed para distribuir el fork.
+
+## Fase 2 — reproducción básica autorizada
+
+El visor ofrece un selector Playback: Guitar Pro / Follow reference. Guitar Pro
+reproduce las notas con AlphaSynth, con Play, Pause y Stop propios. Pause mantiene
+posición; Stop vuelve al inicio y corta las voces. Una barra de posición permite
+saltar dentro de la canción y el cursor sigue el audio; los controles de lectura
+por compás conservan su función visual. Se oyen las pistas del archivo según sus
+ajustes MIDI; seleccionar pista cambia la notación, sin introducir solo/mute nuevos.
+
+Al abrir una partitura local sin referencia se usa Guitar Pro. Las referencias
+existentes pueden seguir usando su modo heredado, que permanece disponible. Un
+cambio de modo detiene solo el reproductor del visor, sin pausar, buscar ni cambiar
+el volumen del backing track. No hay reproducción automática al abrir/cambiar
+archivo. Hide conserva el estado; Close y reemplazar canción liberan audio y workers.
+
+El SoundFont se carga desde el paquete, sin red ni soundfonts de usuario en esta
+fase. Los estados de carga, listo, reproducción y error son visibles; un fallo de
+sonido permite seguir leyendo y reintentar. AudioContext se activa desde una acción
+del usuario. AudioWorklet se comprueba bajo el esquema real de WKWebView; si no está
+disponible se documenta el fallback integrado de alphaTab, sin añadir otro motor.
+El sonido del visor sale por la salida predeterminada del Mac; la guitarra conserva
+el dispositivo elegido en SoundShed. No hay mezcla de AlphaSynth en el DSP JUCE.
+
+No se añade sincronización nueva de vídeo/backing tracks, tempo ajustable, bucles,
+edición ni exportación. La reproducción simultánea con guitarra requiere la
+comprobación manual pendiente; los tests de señal offline no la sustituyen.

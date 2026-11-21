@@ -4,11 +4,11 @@ Fase 0, iniciada el 17 de noviembre de 2026; revalidación técnica el 18. Base:
 `a9f4fec1123d51218e090decaceec44c455740b5`. Esta documentación describe el proyecto
 derivado; la referencia técnica upstream se conserva en el resto de `docs/`.
 
-**Estado al 2026-11-20:** Fase 1 implementa el acceso Score, zoom y navegación por
-compases reutilizando alphaTab 1.9.0 y Practice Tool. Hay evidencia de render en
-WKWebView y de importación en el Standalone arm64. El usuario confirmó interfaz y
-partitura visibles tras reiniciar; quedan comprobaciones manuales y de audio para
-la aceptación completa. Resultados y límites en [validación](validation.md).
+**Estado al 2026-11-21:** Fase 2 implementa reproducción Guitar Pro con AlphaSynth
+1.9.0 y SoundFont local: Play/Pause/Stop, posición y cursor sobre el visor de Fase 1.
+Build arm64 y pruebas WebKit completados; el usuario confirmó sonido, controles y
+cursor en SoundShed. La continuidad de guitarra con hardware y pendientes manuales
+de Fase 1 mantienen la aceptación parcial. Resultados en [validación](validation.md).
 
 | Fuente única | Contenido |
 | --- | --- |
@@ -21,6 +21,7 @@ la aceptación completa. Resultados y límites en [validación](validation.md).
 | [Roadmap](roadmap.md) | Fases y decisiones pendientes |
 | [ADR 0001](../adr/0001-sdd-and-existing-baseline.md) | Metodología y respeto a la base |
 | [ADR 0002](../adr/0002-reuse-alphatab-viewer.md) | Recomendación del visor |
+| [ADR 0003](../adr/0003-alphasynth-score-playback.md) | Reproducción AlphaSynth y salida independiente |
 | [Tarea actual](../current-task.md) | Estado activo y siguiente comprobación |
 
 ## Metodología

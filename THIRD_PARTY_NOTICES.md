@@ -132,7 +132,7 @@ No recording is shipped: only the trained weights.
 
 ## alphaTab
 
-Renders tablature and notation in the Practice Tool's tab view (`core/ui`, loaded
+Renders tablature and notation and provides AlphaSynth score playback in the Practice Tool's tab view (`core/ui`, loaded
 from `dist/vendor/alphatab/`, see `docs/practice-tool-tablature.md`). Used
 unmodified.
 
@@ -152,3 +152,15 @@ The SMuFL music font alphaTab draws with, shipped as `dist/vendor/alphatab/font/
 Copyright © 2015, Steinberg Media Technologies GmbH. Licensed under the SIL Open
 Font License, Version 1.1; the full text ships beside the font as
 `Bravura-OFL.txt`.
+
+## SONiVOX SoundFont
+
+Local General MIDI bank for AlphaSynth, copied unmodified from
+`@coderline/alphatab@1.9.0/dist/soundfont/sonivox.sf2` (1,351,896 bytes).
+Copyright (c) 2004–2006 Sonic Network Inc. The package declares Apache License 2.0.
+SHA256: `4978cf37e7164206f2d22dc4fdf4020ffe040787210bf781e31bdc79961f59ef`.
+
+The package's `LICENSE` notice and `README.md` provenance ship alongside the bank
+under `dist/vendor/alphatab/soundfont/`, together with the full Apache-2.0 text.
+See `docs/guitar-studio/integration.md` for the provenance limitation to review
+before public redistribution. No samples or SoundFont programs were modified.

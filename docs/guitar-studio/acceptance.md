@@ -27,7 +27,7 @@ comprobaciones manuales pendientes impiden declarar aprobado todo el MVP.
 | --- | --- | --- |
 | MVP-01 | Dado cada fixture autorizado GP3/4/5/GPX6/GP7/GP8, abrirlo por diálogo y arrastre muestra pista, compases, notas y tablatura esperados; no se confunde una extensión con el formato real | Matriz por formato, hash/procedencia y comparación visual |
 | MVP-02 | Score abre el mismo visor desde la navegación principal; con archivo multipista, cambiar pista y alternar Tab / Notation + Tab / Notation mantiene legibilidad. Zoom 50–200 %, anterior/siguiente e ir a un compás desplazan la vista sin seek/play; se conservan límites válidos al cambiar pista/zoom | WKWebView, controles accesibles por teclado, tamaño habitual y ventana estrecha; ningún mensaje de transporte por navegación visual |
-| MVP-03 | Con NAM+IR+FX activos, abrir/cerrar, cambiar vista y desplazar partitura no altera preset, parámetros, dispositivos ni audio; no aparece síntesis de partitura | Estado antes/después, señal y sesión de concurrencia |
+| MVP-03 | Con NAM+IR+FX activos, abrir/cerrar, cambiar vista y desplazar partitura no altera preset, parámetros, dispositivos ni audio; no inicia síntesis automáticamente (Fase 2 permite iniciarla explícitamente) | Estado antes/después, señal y sesión de concurrencia |
 | MVP-04 | Cancelar, abrir vacío/corrupto/incompatible o importar más de 16 MiB produce cancelación/error controlado; luego se puede abrir uno válido. Cerrar o reemplazar durante carga no reabre una instancia obsoleta | Casos límite y recuperación; comprobar frontera de tamaño antes de leer en JS, base64, respuestas tardías y una sola instancia |
 | MVP-05 | Desde arranque frío sin red, se abre archivo local sin backing track y se cargan partitura, worker y Bravura desde el paquete | Inspección de recursos/red; sin CDN ni servicio de conversión |
 | MVP-06 | Guardar y reabrir un proyecto existente con partitura recupera su binding; un proyecto sin partitura y un preset anterior conservan comportamiento | Recall con original movido, sin migración incompatible |
@@ -52,3 +52,33 @@ comprobaciones manuales pendientes impiden declarar aprobado todo el MVP.
 Si un formato o entorno no cumple, registrar la brecha y decidir explícitamente
 si se corrige o se reduce la matriz soportada. No marcar el conjunto aprobado con
 fixtures faltantes, tests simulados o solo un build satisfactorio.
+
+## Fase 2 — reproducción básica
+
+| ID | Criterio observable | Evidencia requerida |
+| --- | --- | --- |
+| GP-AUDIO-01 | El fixture Guitar/Bass genera señal audible con AlphaSynth y SoundFont local | PCM no silencioso en WebKit real y escucha manual del Standalone |
+| GP-AUDIO-02 | Play inicia/reanuda, Pause conserva posición, Stop vuelve a cero y detiene notas | Estado, tiempo, señal/cursor y controles en WKWebView |
+| GP-AUDIO-03 | Cursor avanza con reproducción; buscar posición respeta límites y permite continuar | Tiempo/tick, cursor y seek pausado/en marcha |
+| GP-AUDIO-04 | Controles propios no alteran backing tracks ni parámetros/preset de guitarra | Pruebas de aislamiento, modo referencia heredado y host real |
+| GP-AUDIO-05 | AudioContext, salida Worklet/fallback y SoundFont local inicializan; licencia y atribución empaquetadas | Recursos/errores de WKWebView, activación por gesto y hashes vendor |
+| GP-AUDIO-06 | Cierre, reemplazo, error de SoundFont y cambios de modo liberan recursos y permiten recuperación | Carreras, errores y ciclos con contextos/workers contados |
+| GP-AUDIO-07 | Build arm64 y suites sin regresiones nuevas; guitarra NAM+IR+FX continúa al reproducir partitura | Comparación con Fase 1, fallo heredado identificado y sesión de hardware manual |
+
+La validación parcial de Fase 1 permanece en su matriz; ningún criterio anterior
+se marca aprobado por autorizar este incremento.
+
+
+### Estado de ejecución de Fase 2 — 2026-11-21
+
+| Criterio | Evidencia alcanzada | Pendiente |
+| --- | --- | --- |
+| GP-AUDIO-01 | PCM no silencioso en WKWebView; usuario confirma notas audibles en Standalone con ejercicio Guitar/Bass | Fidelidad de técnicas/instrumentos fuera del corpus |
+| GP-AUDIO-02 | Play/Pause/Stop probados con tiempo/señal; usuario confirma controles | Ninguno para el ejercicio probado |
+| GP-AUDIO-03 | Cursor animado y seek pausado/en marcha en WebKit; usuario confirma cursor | Ampliar corpus si se certifican más casos musicales |
+| GP-AUDIO-04 | Cero órdenes al transporte de referencia o mensajes nativos de preset/parámetros en runner; código DSP/bridge intacto | Continuidad de guitarra y recorrido completo de referencia con hardware |
+| GP-AUDIO-05 | AudioWorklet/AudioContext, clic confiable y SF2 local comprobados; avisos y texto Apache empaquetados | Fallback/macOS mínimo; trazabilidad completa del banco antes de publicar |
+| GP-AUDIO-06 | Aborto/timers en tests, 20 ciclos por ancho, cierre durante audio, cambio de modo y recuperación SF2 503 | Medición sostenida de CPU/memoria con archivos grandes |
+| GP-AUDIO-07 | Build arm64 y 1.482 tests UI aprobados; CTest 184/187 y dos timeouts pasan aislados; Startup heredado permanece | Sesión real guitarra+AlphaSynth, A/B Release/perf; no declarar toda la matriz aprobada |
+
+Resultados, incidencias del runner y comandos en [validación](validation.md).

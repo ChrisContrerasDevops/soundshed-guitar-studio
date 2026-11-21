@@ -35,6 +35,7 @@ import { formatSyncTime, nextSlot, removeBarStart, setBarStart, shiftSyncPoints 
 import { getReferenceKind, getTabBinding, getYouTubeReference, onTabStateChange } from "./tabState.js";
 import {
   getPlaybackOrder,
+  getScorePlaybackState,
   getSlotAtCursor,
   hasScore,
   mountTabView,
@@ -46,6 +47,7 @@ import {
 import { parseYouTubeStartSeconds, parseYouTubeVideoId } from "./youtubeUrl.js";
 
 import { bindReadingControls, renderReadingControls } from "./readingControls.js";
+import { bindPlaybackControls, renderPlaybackControls } from "./playbackControls.js";
 import { initializeScoreDock } from "./dock.js";
 
 const STAVES_SETTING_KEY = "practiceTool.tabStaves";
@@ -53,6 +55,7 @@ const SHIFT_STEP_MS = 10;
 const TAB_FILE_EXTENSIONS = [".gp", ".gpx", ".gp3", ".gp4", ".gp5", ".gp7", ".musicxml", ".mxl", ".xml", ".capx", ".atex", ".alphatex"];
 
 let syncEditing = false;
+let renderedPlaybackMode = getScorePlaybackState().mode;
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
@@ -98,6 +101,9 @@ function hintText(): string {
   if (isTabLoading() || !hasScore()) {
     return `Opening ${binding.fileName}…`;
   }
+  if (getScorePlaybackState().mode === "score") {
+    return "Use Guitar Pro Play to hear the notes. Click a beat or use the playback position slider to seek.";
+  }
   if (!reference?.isAvailable()) {
     return getReferenceKind() === "youtube"
       ? "Paste a YouTube link and load it to play the tab along with the video."
@@ -114,9 +120,24 @@ function hintText(): string {
     : `Not synced yet: the cursor follows ${referenceName} at the score's own tempo from 0:00. Use Edit Sync to line the bars up.`;
 }
 
+function renderPlaybackState(): void {
+  renderPlaybackControls();
+  const mode = getScorePlaybackState().mode;
+  if (mode !== renderedPlaybackMode) {
+    renderedPlaybackMode = mode;
+    syncEditing = false;
+    renderToolbar();
+    renderSyncBar();
+    renderStage();
+  }
+}
+
 function renderToolbar(): void {
   const binding = getTabBinding();
   const kind = getReferenceKind();
+  const following = getScorePlaybackState().mode === "reference";
+  const referenceLabel = byId("practice-tool-tab-reference-label");
+  if (referenceLabel) referenceLabel.hidden = !following;
   const trackSelect = byId<HTMLSelectElement>("practice-tool-tab-track");
   const staves = byId<HTMLSelectElement>("practice-tool-tab-staves");
   const referenceSelect = byId<HTMLSelectElement>("practice-tool-tab-reference");
@@ -141,16 +162,18 @@ function renderToolbar(): void {
   }
   if (referenceSelect) {
     referenceSelect.value = kind;
+    referenceSelect.hidden = !following;
   }
   if (urlInput && loadVideo) {
-    urlInput.hidden = kind !== "youtube";
-    loadVideo.hidden = kind !== "youtube";
+    urlInput.hidden = !following || kind !== "youtube";
+    loadVideo.hidden = !following || kind !== "youtube";
     const video = getYouTubeReference();
     if (video && document.activeElement !== urlInput && !urlInput.value) {
       urlInput.value = `https://youtu.be/${video.videoId}`;
     }
   }
   if (syncToggle) {
+    syncToggle.hidden = !following;
     syncToggle.disabled = !binding || !hasScore();
     syncToggle.setAttribute("aria-pressed", String(syncEditing));
     syncToggle.classList.toggle("is-active", syncEditing);
@@ -165,8 +188,8 @@ function renderSyncBar(): void {
   if (!bar) {
     return;
   }
-  bar.hidden = !syncEditing;
-  if (!syncEditing) {
+  bar.hidden = !syncEditing || getScorePlaybackState().mode !== "reference";
+  if (bar.hidden) {
     return;
   }
   const binding = getTabBinding();
@@ -224,6 +247,7 @@ export function renderPracticeToolTab(): void {
   renderSyncBar();
   renderStage();
   renderReadingControls();
+  renderPlaybackControls();
   if (isTabSectionVisible()) {
     refreshTabPosition();
   }
@@ -391,6 +415,7 @@ export function initializePracticeToolTab(): void {
     onScoreLoaded: onScoreParsed,
     onTimingReady: onScoreTimingReady,
     onRendered: renderReadingControls,
+    onPlaybackChanged: renderPlaybackState,
     onError: (message) => onTabError(message),
     onBarPicked: (slot) => setSyncTarget(slot),
   }, isTabSectionVisible);
@@ -398,6 +423,7 @@ export function initializePracticeToolTab(): void {
   bindDropZone(section);
   bindActions();
   bindReadingControls();
+  bindPlaybackControls(() => { setSyncEditingOn(false); renderPracticeToolTab(); });
   initializeScoreDock(section, renderPracticeToolTab);
   renderPracticeToolTab();
 }

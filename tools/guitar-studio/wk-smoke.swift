@@ -1,4 +1,4 @@
-// Standalone WKWebView test host: product viewer modules, simulated bridge, no audio engine.
+// Standalone WKWebView test host: product viewer modules, simulated bridge, no SoundShed guitar DSP.
 import AppKit
 import WebKit
 
@@ -10,7 +10,9 @@ final class Resources: NSObject, WKURLSchemeHandler {
         guard let url = task.request.url else { return }
         requested.insert(url.path)
         let file: URL
-        if url.path == "/__smoke.html" || url.path == "/__smoke.js" {
+        if url.path == "/__audio.js" {
+            file = root.appendingPathComponent("tools/guitar-studio/wk-audio.mjs")
+        } else if url.path == "/__smoke.html" || url.path == "/__smoke.js" {
             file = root.appendingPathComponent("tools/guitar-studio/wk-smoke." + (url.path.hasSuffix(".js") ? "mjs" : "html"))
         } else {
             let ui = root.appendingPathComponent("core/ui").standardizedFileURL
@@ -46,16 +48,32 @@ final class Smoke: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNa
         web = WKWebView(frame: NSRect(x: 0, y: 0, width: width, height: 850), configuration: config)
         web.navigationDelegate = self
         window = NSWindow(contentRect: web.frame, styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
-        window.title = "Guitar Studio — WKWebView validation (no audio)"
+        window.title = "Guitar Studio — WKWebView validation (no guitar DSP)"
         window.contentView = web; window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
-        web.load(URLRequest(url: URL(string: "juce://juce.backend/__smoke.html")!))
+        let query = CommandLine.arguments.count > 4 && CommandLine.arguments[4] == "audio" ? "?audio" : ""
+        web.load(URLRequest(url: URL(string: "juce://juce.backend/__smoke.html" + query)!))
         DispatchQueue.main.asyncAfter(deadline: .now() + 180) {
             self.complete(["success": false, "error": "WKWebView smoke timed out"])
         }
     }
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any] else { return }
+        if let id = body["click"] as? String {
+            // Events go to this test window only; no accessibility or global input permission.
+            let encoded = String(data: try! JSONSerialization.data(withJSONObject: [id]), encoding: .utf8)!
+            web.evaluateJavaScript("(() => { const el=document.getElementById(\(encoded)[0]); el.scrollIntoView({block:'nearest'}); const r=el.getBoundingClientRect(); return [r.x+r.width/2,r.y+r.height/2]; })()") { result, error in
+                guard let coordinates = result as? [Double], coordinates.count == 2 else { return }
+                self.window.makeKeyAndOrderFront(nil)
+                let local = NSPoint(x: coordinates[0], y: self.web.isFlipped ? coordinates[1] : self.web.bounds.height - coordinates[1])
+                let point = self.web.convert(local, to: nil)
+                print("Native click \(id): DOM=\(coordinates), window=\(point), web=\(self.web.frame), key=\(self.window.isKeyWindow)")
+                fflush(stdout)
+                for kind in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    if let event = NSEvent.mouseEvent(with: kind, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: self.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { self.window.sendEvent(event) }
+                }
+            }
+        }
         if let progress = body["progress"] { print(progress); fflush(stdout) }
         if body["success"] != nil { complete(body) }
     }
@@ -66,7 +84,7 @@ final class Smoke: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNa
         if finished { return }; finished = true
         var report = result
         report["requestedResources"] = resources.requested.sorted()
-        report["host"] = "isolated WKWebView; simulated native replies; no audio engine"
+        report["host"] = "isolated WKWebView; simulated native replies; no SoundShed guitar DSP"
         try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         if let data = try? JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]) {
             try? data.write(to: output.appendingPathComponent("wk-report.json"))
@@ -82,7 +100,7 @@ final class Smoke: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNa
     }
 }
 
-guard (3...4).contains(CommandLine.arguments.count) else { fatalError("usage: wk-smoke REPOSITORY OUTPUT_DIRECTORY [WIDTH]") }
+guard (3...5).contains(CommandLine.arguments.count) else { fatalError("usage: wk-smoke REPOSITORY OUTPUT_DIRECTORY [WIDTH] [audio]") }
 let runner = Smoke(root: URL(fileURLWithPath: CommandLine.arguments[1]), output: URL(fileURLWithPath: CommandLine.arguments[2]))
 NSApplication.shared.setActivationPolicy(.regular)
 NSApplication.shared.delegate = runner

@@ -1,6 +1,130 @@
 # Validación de Guitar Studio
 
 
+## Fase 2 — reproducción AlphaSynth, 2026-11-21
+
+HEAD de entrada y de salida: `db9180eb24a85002f63defcd302b108cf88e1041`, Fase 1
+incorporada por el usuario. Especificación, aceptación y ADR 0003 precedieron a la
+implementación. Mismo Mac/toolchain documentado abajo; sin cambios DSP/C++, bridge,
+versiones, lockfiles, submódulos o configuración global. Sin commits ni push.
+Evidencia local en `.cache/phase2-2026-11-20/` (nombre conservado del inicio).
+
+### Resultados y comparación
+
+| Comprobación | Base Fase 1 | Resultado Fase 2 |
+| --- | --- | --- |
+| UI build + `npm --prefix core/ui run verify` | 175 archivos / 1.475 tests | **176 / 1.482 aprobados**, tipos/lint/checks incluidos (`ui-verify.log`) |
+| Ajuste final de refresco del panel | — | Typecheck y ESLint aprobados; selección final **44/44 tests**, 3 archivos (`ui-targeted-final.log`); WKWebView con módulos finales |
+| Standalone Release arm64 | Aprobado | **Build, relink/empaquetado y apertura aprobados** (`standalone-package.log`, `bundle-check.json`) |
+| Core CTest Debug `-j4` | 186/187; StartupPresetDeferralTests | **184/187**: mismo Startup más AutomationSlotThreadTests y SteadyStateProfiler por timeout (`ctest.log/xml`) |
+| Repetición aislada de los dos timeouts `-j1` | — | **2/2 aprobados**, 4,27 s (`ctest-isolated.log/xml`); no reproducidos de forma aislada |
+| Analizador audio A/B | 18/18 | **18/18** (`audio-analysis-tests.log`); valida herramienta, no hardware |
+| Pins / tamaños C++ | 13 pins; 9 excesos heredados | **13 pins válidos; mismos 9 excesos**, sin modificar límites (`dependency-pins.log`, `cpp-sizes.log`) |
+| Señal DSP offline Debug | 21/21 WAV idénticos a Fase 0 | Evidencia previa conservada; no se repitió A/B ni se cambió código DSP en este incremento |
+| AlphaSynth en WebKit real | No implementado | **AudioWorklet, PCM, transporte/cursor/seek y recuperación aprobados a 1200 y 800 px** |
+| Standalone audible | Sin síntesis | **Confirmado por el usuario**: «Se escucha y funcionan los controles y el cursor» |
+
+Los CTest reutilizan la build Debug existente: no hay cambios en fuentes C++ desde
+la comparación Fase 1. `StartupPresetDeferralTests` conserva el fallo de rutas del
+fixture en macOS descrito abajo. Los dos timeouts ocurrieron durante actividad
+concurrente de build/UI; su causa no está aislada. Registrar ambos resultados,
+sin presentar el pase aislado como una suite completa 186/187 nueva. No se detectó
+una regresión persistente nueva en estas suites; eso no certifica concurrencia real.
+
+### WKWebView y aplicación real
+
+Reportes y capturas: `wk-audio-expanded/` (1200 px) y
+`wk-audio-800-coordinates/` (800 px). El runner usa módulos/estilos de producción,
+esquema `juce://juce.backend`, almacén efímero y bridge simulado. No ejecuta DSP de
+guitarra. Resultados:
+
+- AudioContext activo tras clic nativo confiable; `AudioWorkletNode` observado,
+  dos cargas de Worklet por escenario y cero ScriptProcessor. Contexto seguro.
+- Pico PCM medido 0,5461 (1200 px), 0,5594 (800 px), sin peticiones HTTP(S).
+  Es evidencia de señal enviada a Web Audio; la escucha física se confirmó aparte.
+- Play, Pause con tiempo estable y silencio, seek pausado/a 5 s y en marcha/a 12 s,
+  Stop a cero y silencio, cursor animado. Sin autoplay al abrir.
+- Referencia conectada: cero órdenes play/pause/seek por controles Guitar Pro;
+  cambios de referencia no pausan la síntesis. Cambio de modo libera el contexto.
+- Cierre durante audio, 20 ciclos y recuperación tras SoundFont 503. 32 contextos
+  creados, 31 cerrados y uno final abierto; 62 workers creados, dos finales
+  (render/synth), pico transitorio tres durante destrucción asíncrona. Cada Close
+  espera cero contextos activos/workers antes de reabrir; no es medición de memoria.
+- Siete fixtures GP3–8 siguen parseando/renderizando; el caso de sonido es el
+  ejercicio original Guitar/Bass. No se certifica audio de todas las generaciones.
+
+La primera prueba de audio a 800 px y su repetición no recibieron clic confiable
+(`trustedPlay=false`, ninguna salida creada); se conservan en `wk-audio-800/` y
+`wk-audio-800-recheck/`. Se corrigió solo el runner: activar su ventana antes del
+clic y convertir coordenadas mediante NSView. La repetición final pasó, sin cambios
+de producto para resolver ese fallo. La inspección de las capturas mantiene el
+crédito alphaTab y los controles dentro del ancho.
+
+Se abrió la build normal mediante NSWorkspace (PID inicial 62838); el usuario abrió
+`reading-exercise.gp`, oyó notas y confirmó Play/Pause/Stop y cursor. El binario es
+arm64 y su SHA256 es
+`d8b8564d61758b7f61fe3dba9de61d0ea4a0e3019315ee2bde88c5dddb955841`.
+`standalone-evidence.json` recoge esa confirmación y las diez comparaciones de assets
+con el bundle. No se añadió instrumentación al producto. La ventana negra anterior
+no fue informada en esta comprobación; su causa histórica sigue sin aislar.
+
+El extracto de sesión confirma restauración del preset y no contiene un nuevo error
+UI; sí contiene un error de recurso NAM temporal ausente durante un preview de tono.
+No se alteró ese flujo ni se repararon recursos del perfil. No hay evidencia que lo
+atribuya a AlphaSynth; queda registrado para distinguirlo de la escucha del visor.
+
+### Reproducción de build y pruebas
+
+Desde la raíz, usando los directorios ya configurados de Fase 0:
+
+```sh
+npm --prefix core/ui run build
+npm --prefix core/ui run verify
+.cache/phase0-toolchain/bin/cmake --build juce/builds-phase0-arm64 \
+  --config Release --target SoundshedGuitar_Standalone --parallel 4
+.cache/phase0-toolchain/bin/ctest --test-dir core/build-phase0-arm64 \
+  -C Debug -j4 --output-on-failure --output-junit "$PWD/.cache/phase2-2026-11-20/ctest.xml"
+.cache/phase0-toolchain/bin/ctest --test-dir core/build-phase0-arm64 \
+  -C Debug -j1 --output-on-failure -R '^(AutomationSlotThreadTests|SteadyStateProfiler)$'
+node --test tools/audio-ab/analysis.test.mjs tools/audio-ab/perf.test.mjs
+node tools/check-dependency-pins.mjs
+node tools/check-cpp-file-sizes.js
+```
+
+El empaquetado CMake heredado copia la UI en POST_BUILD del enlace. Un build
+incremental solo TypeScript puede dejar assets anteriores en la `.app`. Se resolvió
+sin cambiar CMake: tocar el `link.txt` generado y repetir el mismo target, activando
+el enlace y la copia existente; luego comparar hashes de JS/HTML/CSS/SoundFont.
+Para este generador Unix Makefiles:
+
+```sh
+touch juce/builds-phase0-arm64/CMakeFiles/SoundshedGuitar_Standalone.dir/link.txt
+.cache/phase0-toolchain/bin/cmake --build juce/builds-phase0-arm64 \
+  --config Release --target SoundshedGuitar_Standalone --parallel 4
+open "juce/builds-phase0-arm64/SoundshedGuitar_artefacts/Release/Standalone/Soundshed Guitar.app"
+```
+
+El runner se compila y ejecuta según [pruebas](testing.md#reproducción-alphasynth),
+con rutas de salida separadas para preservar fallos. El SoundFont y sus avisos se
+verifican en [integración](integration.md#soundfont-local-de-fase-2).
+
+### Pendientes conservados
+
+- Guitarra/interfaz real con NAM+IR+FX simultáneos a AlphaSynth; frecuencia/buffer,
+  salida predeterminada macOS frente al dispositivo JUCE, cortes, latencia y CPU.
+  El usuario no tenía ese hardware en su última confirmación; no se afirma aprobado.
+- Matriz manual de Fase 1 (diálogo/arrastre por formato, controles, recall con original
+  movido, arranque frío sin red, recursos sostenidos y archivos grandes), A/B Release
+  y rendimiento. La escucha nueva no cierra automáticamente esos criterios.
+- ScriptProcessor/fallback, macOS mínimo y fidelidad MIDI extensa no comprobados.
+- Procedencia completa de las muestras SONiVOX antes de publicación; licencia
+  declarada Apache-2.0 y avisos empaquetados no sustituyen esa revisión.
+
+No hay bloqueo de build ni de reproducción básica. El incremento está implementado
+y tiene evidencia técnica/manual de escucha; la aceptación completa permanece
+parcial en [aceptación](acceptance.md).
+
+
 ## Fase 1 — 2026-11-20
 
 HEAD de entrada: `72294ee2ac0206066c831ab71e57b7f9fe2f3916` (árbol limpio).

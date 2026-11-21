@@ -1,8 +1,8 @@
 /**
  * The tab view: one alphaTab instance rendering the open score, its cursor
- * driven by the reference (practiceTool/tab/reference.ts).
+ * driven either by AlphaSynth or by the existing reference transport.
  *
- * alphaTab runs in its "external media" player mode. It makes no sound: the
+ * In reference mode alphaTab runs in "external media" mode. It makes no sound: the
  * reference does, and this module tells alphaTab where the reference is —
  * `updatePosition` every animation frame while it plays, once on each pause or
  * seek — and alphaTab maps that time onto the score through the sync points.
@@ -18,6 +18,7 @@
 import type { AlphaTabApi, model, synth } from "@coderline/alphatab";
 import type { PracticeToolTabSyncPoint } from "../types.js";
 import { type AlphaTabNamespace, alphaTabVendorUrl, loadAlphaTab } from "./alphaTabLoader.js";
+import { ScorePlayer, type ScorePlayerState } from "./scorePlayer.js";
 import type { ReferenceSource } from "./reference.js";
 import { type BarSlot, buildPlaybackOrder, slotForBarNearTick } from "./syncPoints.js";
 
@@ -30,6 +31,7 @@ export interface TabViewCallbacks {
    * (until then it is empty, or still the previous score's). */
   onTimingReady: () => void;
   onRendered: () => void;
+  onPlaybackChanged?: () => void;
   onError: (message: string) => void;
   /** A bar pass clicked while sync editing is on (no seek happens then). */
   onBarPicked: (slot: BarSlot) => void;
@@ -56,13 +58,18 @@ let staveChoice: StaveChoice = "tab";
 let loadGeneration = 0;
 let zoom = 0.9;
 let visibleBar = 0;
+export type PlaybackMode = "score" | "reference";
+let playbackMode: PlaybackMode = "score";
+let modeChosen = false;
+let scorePlayer: ScorePlayer | null = null;
 
 function staveProfile(at: AlphaTabNamespace, choice: StaveChoice): number {
   return choice === "scoretab" ? at.StaveProfile.ScoreTab : choice === "score" ? at.StaveProfile.Score : at.StaveProfile.Tab;
 }
 
 function externalOutput(): synth.IExternalMediaSynthOutput | null {
-  return (api?.player?.output as synth.IExternalMediaSynthOutput | undefined) ?? null;
+  return playbackMode === "reference"
+    ? (api?.player?.output as synth.IExternalMediaSynthOutput | undefined) ?? null : null;
 }
 
 function alphaTabIsPlaying(): boolean {
@@ -70,7 +77,7 @@ function alphaTabIsPlaying(): boolean {
 }
 
 function userIsActing(): boolean {
-  return performance.now() < gestureUntil;
+  return playbackMode === "reference" && performance.now() < gestureUntil;
 }
 
 const mediaHandler: synth.IExternalMediaHandler = {
@@ -140,6 +147,8 @@ function startFollowing(): void {
 
 /** A play, pause, seek or load on the reference. */
 function onReferenceChange(): void {
+  if (!modeChosen) setPlaybackMode(reference?.isAvailable() ? "reference" : "score", false);
+  if (playbackMode !== "reference") return;
   const playing = Boolean(reference?.isPlaying());
   if (playing !== referenceWasPlaying && api?.score) {
     // Mirrors the reference into alphaTab's own state, which runs its cursor
@@ -228,7 +237,7 @@ async function ensureApi(generation: number): Promise<AlphaTabApi | null> {
       scale: zoom,
     },
     player: {
-      playerMode: at.PlayerMode.EnabledExternalMedia,
+      playerMode: playbackMode === "score" ? at.PlayerMode.EnabledSynthesizer : at.PlayerMode.EnabledExternalMedia,
       enableCursor: true,
       enableAnimatedBeatCursor: true,
       enableUserInteraction: true,
@@ -238,6 +247,7 @@ async function ensureApi(generation: number): Promise<AlphaTabApi | null> {
     },
   });
   api = created;
+  if (playbackMode === "score") scorePlayer = new ScorePlayer(created, () => callbacks?.onPlaybackChanged?.(), at.synth.PlayerState.Playing);
 
   created.scoreLoaded.on((score) => {
     if (api !== created) {
@@ -275,7 +285,9 @@ async function ensureApi(generation: number): Promise<AlphaTabApi | null> {
     if (api !== created) {
       return;
     }
-    callbacks?.onError(error?.message ? error.message : "The file could not be read as tablature");
+    const message = error?.message || "The file could not be read as tablature";
+    if (created.score && scorePlayer) scorePlayer.fail(message);
+    else callbacks?.onError(message);
   });
   created.playerReady.on(() => {
     if (api !== created) {
@@ -342,6 +354,9 @@ export async function openScore(bytes: Uint8Array, trackIndex: number): Promise<
 
 export function closeScore(): void {
   ++loadGeneration;
+  gestureUntil = 0;
+  scorePlayer?.dispose();
+  scorePlayer = null;
   visibleBar = 0;
   stopFollowing();
   if (api) {
@@ -352,6 +367,7 @@ export function closeScore(): void {
   markerLayer = null;
   surface?.replaceChildren();
   markers = { points: [], target: null };
+  callbacks?.onPlaybackChanged?.();
 }
 
 export function hasScore(): boolean {
@@ -391,7 +407,8 @@ export function setTabReference(next: ReferenceSource | null): void {
   if (next) {
     unsubscribeReference = next.subscribe(onReferenceChange);
   }
-  if (alphaTabIsPlaying()) {
+  if (playbackMode === "reference" && alphaTabIsPlaying()) {
+    gestureUntil = 0;
     api?.pause();
   }
   onReferenceChange();
@@ -402,7 +419,7 @@ export function applySyncPoints(points: readonly PracticeToolTabSyncPoint[], tar
   markers = { points: points.map((point) => ({ ...point })), target };
   const score = api?.score;
   if (score) {
-    score.applyFlatSyncPoints(markers.points);
+    score.applyFlatSyncPoints(playbackMode === "reference" ? markers.points : []);
     api?.updateSyncPoints();
     pushPosition();
   }
@@ -411,9 +428,9 @@ export function applySyncPoints(points: readonly PracticeToolTabSyncPoint[], tar
 
 /** Sync editing: a click on a bar picks it instead of seeking there. */
 export function setSyncEditing(on: boolean): void {
-  syncEditing = on;
+  syncEditing = on && playbackMode === "reference";
   if (api) {
-    api.settings.player.enableSeekToClick = !on;
+    api.settings.player.enableSeekToClick = !syncEditing;
   }
   drawMarkers();
 }
@@ -476,4 +493,55 @@ export function setScoreZoom(value: number): void {
       api.render();
     }
   }
+}
+
+export function getScorePlaybackState(): ScorePlayerState & { mode: PlaybackMode; loaded: boolean } {
+  return { mode: playbackMode, loaded: hasScore(), ...(scorePlayer?.getState() ?? {
+    ready: false, playing: false, position: 0, duration: 0, error: "",
+  }) };
+}
+
+export function setPlaybackMode(mode: PlaybackMode, chosen = true): void {
+  if (chosen) modeChosen = true;
+  if (mode === playbackMode) return;
+  // Suppress the external-media handler before stopping/destroying its player.
+  gestureUntil = 0;
+  stopFollowing();
+  scorePlayer?.dispose();
+  scorePlayer = null;
+  api?.stop();
+  playbackMode = mode;
+  syncEditing = false;
+  if (api && namespace) {
+    api.score?.applyFlatSyncPoints(mode === "reference" ? markers.points : []);
+    api.settings.player.playerMode = mode === "score" ? namespace.PlayerMode.EnabledSynthesizer : namespace.PlayerMode.EnabledExternalMedia;
+    api.settings.player.enableSeekToClick = true;
+    api.updateSettings();
+    if (mode === "score") scorePlayer = new ScorePlayer(api, () => callbacks?.onPlaybackChanged?.(), namespace.synth.PlayerState.Playing);
+    else {
+      const output = externalOutput();
+      if (output) output.handler = mediaHandler;
+      referenceWasPlaying = false;
+      onReferenceChange();
+    }
+  }
+  drawMarkers();
+  callbacks?.onPlaybackChanged?.();
+}
+
+export function playScore(): void { modeChosen = true; scorePlayer?.play(); }
+export function pauseScore(): void { scorePlayer?.pause(); }
+export function stopScore(): void { scorePlayer?.stop(); }
+export function seekScore(position: number): void { scorePlayer?.seek(position); }
+
+export function retryScoreAudio(): void {
+  if (!api || !namespace || playbackMode !== "score") return;
+  scorePlayer?.dispose();
+  scorePlayer = null;
+  api.settings.player.playerMode = namespace.PlayerMode.Disabled;
+  api.updateSettings();
+  api.settings.player.playerMode = namespace.PlayerMode.EnabledSynthesizer;
+  api.updateSettings();
+  scorePlayer = new ScorePlayer(api, () => callbacks?.onPlaybackChanged?.(), namespace.synth.PlayerState.Playing);
+  callbacks?.onPlaybackChanged?.();
 }

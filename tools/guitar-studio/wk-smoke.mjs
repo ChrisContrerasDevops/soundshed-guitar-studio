@@ -1,3 +1,5 @@
+import { installAudioProbe, exerciseAudio } from "/__audio.js";
+const audioProbe = installAudioProbe();
 // Exercises production modules in WKWebView, with explicit simulated native replies.
 const send = (body) => window.webkit.messageHandlers.smoke.postMessage(body);
 const results = [];
@@ -78,14 +80,17 @@ try {
   await open("reading-exercise.gp");
   for (let cycle = 0; cycle < 20; ++cycle) {
     byId("close").click();
-    assert(workers.live === 0, "Close must terminate owned workers");
+    await until(() => workers.live === 0 && audioProbe.contexts.every(c => c.state === "closed"), "Close must terminate workers and AudioContexts");
     await open("reading-exercise.gp");
   }
   assert(surface.querySelectorAll(".practice-tool-tab-sync-layer").length === 1, "Only one marker layer after repeated opens");
   change("track", "0"); change("zoom", "90"); change("staves", "scoretab"); change("bar", "1");
   await pause(400);
+  const audio = new URLSearchParams(location.search).has("audio")
+    ? await exerciseAudio({ byId, view, probe: audioProbe, assert, pause, until, send, open, workers }) : audioProbe.snapshot();
+  assert(!messages.some((m) => ["setPracticeToolTransport", "seekPracticeToolFile", "setParameter", "loadPreset"].includes(m.type)), "Score audio must not send native audio/transport messages");
   const remoteResources = performance.getEntriesByType("resource").filter((entry) => /^https?:/.test(entry.name)).map((entry) => entry.name);
   assert(remoteResources.length === 0, "Local score viewing must not fetch remote resources");
   assert(document.documentElement.scrollWidth <= innerWidth, "Dock must fit the window width");
-  send({ success: true, results, cycles: 20, workers, width: innerWidth, remoteResources, checks: ["native request emitted", "SVG per fixture", "tracks", "three stave profiles", "zoom", "bar scroll", "dock identity", "invalid-file recovery", "workers released on close", "no audio/transport messages"] });
-} catch (error) { send({ success: false, error: String(error), results }); }
+  send({ success: true, results, cycles: 20, workers, audio, width: innerWidth, remoteResources, checks: ["native request emitted", "SVG per fixture", "tracks", "three stave profiles", "zoom", "bar scroll", "dock identity", "invalid-file recovery", "workers released on close", "no audio/transport messages"] });
+} catch (error) { send({ success: false, error: String(error), results, audio: audioProbe.snapshot() }); }

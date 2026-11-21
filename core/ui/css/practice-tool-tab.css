@@ -256,3 +256,11 @@
     height: 210px;
   }
 }
+
+#practice-tool-tab-score-transport {
+  margin-bottom: 0;
+}
+#practice-tool-tab-position {
+  width: 140px;
+  max-width: 100%;
+}

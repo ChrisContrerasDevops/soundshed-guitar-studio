@@ -37,3 +37,8 @@ validan la reutilización técnica. Se añadió un panel acoplado y controles vi
 sin crear otro visor o almacenamiento. Ver [validación](../guitar-studio/validation.md)
 para distinguir el host WKWebView aislado, el Standalone con bridge real y las
 comprobaciones manuales pendientes; no se ratifica todavía toda la matriz MVP.
+
+
+Actualización del 2026-11-21: [ADR 0003](0003-alphasynth-score-playback.md) amplía
+la exclusión de síntesis de Fase 1 con AlphaSynth, conservando estas fronteras de
+parser, almacenamiento y DSP. Los criterios manuales anteriores permanecen abiertos.

@@ -7,7 +7,8 @@ producto en Fase 0.
 
 ## Base de comparación
 
-Usar SHA `a9f4fec1123d51218e090decaceec44c455740b5` frente al árbol candidato.
+La base upstream es `a9f4fec1123d51218e090decaceec44c455740b5`. Para Fase 2,
+comparar también con Fase 1 incorporada en `db9180eb24a85002f63defcd302b108cf88e1041`.
 Mantener máquina, compilador, configuración, frecuencia, buffer, presets, NAM/IR,
 entradas DI y semillas comparables. Registrar hashes y licencias de fixtures,
 versión macOS/WebKit, interfaz/driver y modo Standalone/plugin.
@@ -23,7 +24,7 @@ regresión causada por UI. Primero medir la variabilidad de la propia base.
 | Contratos y UI | `npm run build`, `npm run verify`; Vitest/jsdom | Tipos, DOM simulado, estado y reglas; no render WebKit ni audio real |
 | Importación del visor | `PracticeTabMessagesTests` y `practiceToolTab.test.ts` | Bytes, límites, hash, bindings y sync; el fixture C++ es alphaTex incluso cuando se llama `.gp5`, no decodificación GP real |
 | Formatos GP | `guitarProFixtures.test.ts` y corpus con hashes | Parser alphaTab 1.9.0 real; estructura conocida GP3–8, sin certificar todas sus técnicas |
-| Render WebKit | `tools/guitar-studio/wk-smoke.swift` | Módulos reales, worker, fuentes, controles y ciclos; bridge simulado, sin motor de audio |
+| Render WebKit | `tools/guitar-studio/wk-smoke.swift` | Módulos reales, worker, fuentes, controles y ciclos; bridge simulado, sin DSP de guitarra; modo `audio` ejercita AlphaSynth |
 | Core funcional | CTest Debug: grafos, mixer, presets, NAM/IR, automatización y cambios de preset | Invariantes DSP y control; no equivale a validar el dispositivo |
 | Señal offline | `tools/audio-ab/audio-ab.mjs`, Release | Comparación reproducible de efectos/cadenas; no contención del render UI |
 | Coste DSP | Modo `perf` / `AudioPerf` | Tiempo de grafos; no coste total de WebView/controlador ni deadline del dispositivo |
@@ -135,6 +136,42 @@ tres vistas, zoom y compases; repetir por generación y con arrastre. Cancelar y
 abrir un archivo inválido seguido de uno válido. Guardar/reabrir proyecto con el
 original movido, comprobar recursos locales y conservar el preset. Registrar
 separadamente una ventana negra o error de arranque aunque los tests aislados pasen.
+
+## Reproducción AlphaSynth
+
+Después de compilar el mismo runner, añadir el argumento `audio`:
+
+```sh
+.cache/guitar-studio-wk/wk-smoke "$PWD" "$PWD/.cache/guitar-studio-wk/audio" 1200 audio
+.cache/guitar-studio-wk/wk-smoke "$PWD" "$PWD/.cache/guitar-studio-wk/audio-narrow" 800 audio
+```
+
+`wk-audio.mjs` observa Web Audio solo dentro del host de pruebas. Un analizador
+mide PCM enviado al destino (umbral de pico > 0.0001); no captura micrófono ni
+prueba que el dispositivo físico esté audible. El runner envía eventos AppKit a
+su propia ventana para obtener un clic confiable y activar AudioContext. Registrar
+`trustedPlay`, Worklet/ScriptProcessor, contextos, workers y recursos solicitados.
+Las instrumentaciones no se empaquetan en los módulos de producción.
+
+La matriz exige Play sin autoplay previo, progreso/cursor, Pause con posición
+estable y silencio, seek pausado/en marcha, Stop a cero y silencio. Probar cambio
+de modo con referencia conectada sin órdenes hacia ella, cierre durante audio,
+20 aperturas/cierres y respuesta 503 de SoundFont seguida de Retry. Un fallo conserva
+el reporte: distinguir ausencia de clic nativo, fallo de inicialización y PCM cero.
+`scorePlayback.test.ts` cubre además aborto de petición tardía, límites de búsqueda,
+timeout de carga y watchdog de progreso con temporizadores simulados.
+
+Complementar con escucha del Standalone y la matriz de continuidad anterior:
+reproducir la partitura mientras entra guitarra con NAM+IR+FX; ajustar efectos,
+zoom/pista, abrir otra canción, Hide/Close y minimizar/restaurar. Registrar salida
+predeterminada macOS y dispositivo JUCE por separado. Añadir ambos modos de Playback
+para comprobar el transporte heredado sin introducir sincronización nueva.
+No cambiar dispositivos o permisos globales automáticamente.
+
+La prueba GP8 actual valida render de silencios; la evidencia sonora corresponde
+al ejercicio original Guitar/Bass. Esto no certifica todos los instrumentos,
+técnicas MIDI o archivos GP. Contar contextos cerrados no sustituye medir memoria,
+CPU ni latencia sostenidas con hardware.
 
 ## Alcance de ejecución
 

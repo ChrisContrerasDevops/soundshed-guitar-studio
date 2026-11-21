@@ -1,0 +1,57 @@
+import { getScorePlaybackState, pauseScore, playScore, retryScoreAudio, seekScore, setPlaybackMode, stopScore } from "./tabView.js";
+
+const element = <T extends HTMLElement>(name: string) => document.getElementById(`practice-tool-tab-${name}`) as T | null;
+function time(ms: number): string {
+  const seconds = Math.floor(Math.max(0, ms) / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+export function renderPlaybackControls(): void {
+  const state = getScorePlaybackState();
+  const panel = element("playback");
+  if (!panel) return;
+  panel.hidden = !state.loaded;
+  const mode = element<HTMLSelectElement>("playback-mode");
+  if (mode) mode.value = state.mode;
+  const transport = element("score-transport");
+  if (transport) transport.hidden = state.mode !== "score";
+  for (const name of ["play", "pause", "stop"]) {
+    const button = element<HTMLButtonElement>(name);
+    if (button) button.disabled = !state.ready || (name === "play" ? state.playing : name === "pause" && !state.playing);
+  }
+  const seek = element<HTMLInputElement>("position");
+  if (seek) {
+    seek.disabled = !state.ready;
+    seek.max = String(Math.max(0, state.duration));
+    if (!seek.dataset.scrubbing) seek.value = String(state.position);
+    seek.setAttribute("aria-valuetext", `${time(Number(seek.value))} / ${time(state.duration)}`);
+  }
+  const clock = element("time");
+  if (clock) clock.textContent = `${time(state.position)} / ${time(state.duration)}`;
+  const status = element("audio-status");
+  const message = state.mode === "reference" ? "Use the reference transport in Jam."
+    : state.error || (!state.ready ? "Loading score audio…" : state.playing ? "Playing" : "Ready");
+  if (status && status.textContent !== message) status.textContent = message;
+  const retry = element("audio-retry");
+  if (retry) retry.hidden = !state.error || state.mode !== "score";
+  const hint = element("audio-hint");
+  if (hint) hint.hidden = !state.loaded || state.mode !== "score";
+}
+
+export function bindPlaybackControls(modeChanged: () => void): void {
+  element("play")?.addEventListener("click", playScore);
+  element("pause")?.addEventListener("click", pauseScore);
+  element("stop")?.addEventListener("click", stopScore);
+  element("audio-retry")?.addEventListener("click", retryScoreAudio);
+  element<HTMLSelectElement>("playback-mode")?.addEventListener("change", (event) => {
+    setPlaybackMode((event.target as HTMLSelectElement).value === "reference" ? "reference" : "score");
+    modeChanged();
+  });
+  const seek = element<HTMLInputElement>("position");
+  seek?.addEventListener("input", () => { seek.dataset.scrubbing = "true"; });
+  seek?.addEventListener("change", () => {
+    seekScore(seek.valueAsNumber);
+    delete seek.dataset.scrubbing;
+  });
+  seek?.addEventListener("blur", () => { delete seek.dataset.scrubbing; });
+}

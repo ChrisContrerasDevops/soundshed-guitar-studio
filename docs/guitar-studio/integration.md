@@ -11,7 +11,7 @@ consultar upstream sirve para evaluar, no para actualizar dependencias.
 | Encaje local | Ya integrada en la WebView con versión 1.9.0 fijada | Requeriría integrar Java o conversión/IPC, o portar componentes |
 | macOS arm64 | Sin JVM añadida; pendiente prueba real de WebKit, worker y fuentes | JDK 17+, Maven y UI SWT/JavaFX; verificar artefactos arm64 y empaquetado nativo |
 | Guitar Pro | La base declara GP3–8; validar cada generación con fixtures reales | Importadores por formato; verificar módulos/versiones antes de prometer equivalencia |
-| Audio | Modo externo heredado, sin sintetizador de partitura | Evitar introducir su reproducción MIDI o competir por dispositivos |
+| Audio | Modo externo en la base; AlphaSynth existente reutilizado en Fase 2 | Evitar introducir su reproducción MIDI o competir por dispositivos |
 | Coste incremental | Validación y posibles ajustes acotados del visor existente | Nueva frontera de runtime/UI, distribución y mantenimiento |
 | Uso recomendado | Candidato MVP conservando la integración actual | Referencia funcional/visual opcional; no dependencia del producto |
 
@@ -82,3 +82,32 @@ de los recursos/fixtures antes del empaquetado público.
 
 No se implementan mitigaciones ni cambios de parser aquí. Los hallazgos se convierten
 en pruebas o especificaciones concretas antes de modificar producto.
+
+
+## SoundFont local de Fase 2
+
+Se inspeccionó el paquete instalado **@coderline/alphatab 1.9.0**, sin cambiar su
+versión ni añadir dependencias. `dist/soundfont/sonivox.sf2` es un banco General MIDI
+SF2 de 1.351.896 bytes; SHA256
+`4978cf37e7164206f2d22dc4fdf4020ffe040787210bf781e31bdc79961f59ef`.
+AlphaSynth lo cargó y generó señal en WKWebView; el usuario confirmó sonido en el
+Standalone. La [documentación oficial de SoundFonts](https://alphatab.net/docs/features/play-sync/custom-soundfonts)
+describe el banco incluido; la evidencia de versión/licencia procede de los archivos
+del paquete fijado, no de una versión futura del sitio web.
+
+Su `LICENSE` declara Apache-2.0, copyright 2004–2006 Sonic Network Inc. Se copian
+sin modificar banco, `LICENSE` y `README.md` a `dist/vendor/alphatab/soundfont/`.
+También se incluye el texto completo Apache-2.0, obtenido de `typescript/LICENSE.txt`
+ya instalado como dependencia de build. [Avisos de terceros](../../THIRD_PARTY_NOTICES.md)
+registra componente, versión, hash y ubicación de las atribuciones.
+
+**Límite de procedencia:** el README describe SONiVOX EAS/Android, pero también
+menciona bancos Creative y teléfonos. La licencia declarada no demuestra por sí
+sola los derechos de cada muestra de esa conversión. Se conservan esos avisos y
+se exige revisar su procedencia antes de redistribución pública, o elegir un banco
+con trazabilidad suficiente. Este incremento local no autoriza publicar binarios
+ni afirma una auditoría legal de todas las muestras.
+
+No se usa otro motor MIDI, CDN o descarga de banco en ejecución. La salida Web Audio
+es independiente de la guitarra JUCE; sus implicaciones y pruebas están en
+[arquitectura](architecture.md) y [validación](validation.md).
