@@ -1,4 +1,6 @@
-import { getScorePlaybackState, pauseScore, playScore, retryScoreAudio, seekScore, setPlaybackMode, stopScore } from "./tabView.js";
+import { getScorePlaybackState, pauseScore, playScore, retryScoreAudio, refreshScoreVolume, seekScore, setPlaybackMode, stopScore } from "./tabView.js";
+
+import { getScoreVolume, storeScoreVolume, storeScoreMuted } from "./scoreVolume.js";
 
 const element = <T extends HTMLElement>(name: string) => document.getElementById(`practice-tool-tab-${name}`) as T | null;
 function time(ms: number): string {
@@ -7,6 +9,19 @@ function time(ms: number): string {
 }
 
 export function renderPlaybackControls(): void {
+  refreshScoreVolume();
+  const { volume, muted } = getScoreVolume();
+  const volumeSlider = element<HTMLInputElement>("volume");
+  if (volumeSlider) volumeSlider.value = String(volume);
+  const volumeLabel = element("volume-value");
+  if (volumeLabel) volumeLabel.textContent = `${volume}%`;
+  const mute = element<HTMLButtonElement>("mute");
+  if (mute) {
+    mute.textContent = muted ? "Unmute" : "Mute";
+    mute.setAttribute("aria-pressed", String(muted));
+    mute.classList.toggle("is-active", muted);
+    mute.title = muted ? "MIDI muted — click to restore volume" : "Mute Guitar Pro MIDI";
+  }
   const state = getScorePlaybackState();
   const panel = element("playback");
   if (!panel) return;
@@ -39,6 +54,14 @@ export function renderPlaybackControls(): void {
 }
 
 export function bindPlaybackControls(modeChanged: () => void): void {
+  element<HTMLInputElement>("volume")?.addEventListener("input", (event) => {
+    storeScoreVolume((event.target as HTMLInputElement).valueAsNumber);
+    renderPlaybackControls();
+  });
+  element("mute")?.addEventListener("click", () => {
+    storeScoreMuted(!getScoreVolume().muted);
+    renderPlaybackControls();
+  });
   element("play")?.addEventListener("click", playScore);
   element("pause")?.addEventListener("click", pauseScore);
   element("stop")?.addEventListener("click", stopScore);

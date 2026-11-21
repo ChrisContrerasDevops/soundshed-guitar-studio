@@ -304,6 +304,10 @@
                         <button id="practice-tool-tab-play" type="button" aria-label="Play Guitar Pro" disabled>Play</button>
                         <button id="practice-tool-tab-pause" type="button" aria-label="Pause Guitar Pro" disabled>Pause</button>
                         <button id="practice-tool-tab-stop" type="button" aria-label="Stop Guitar Pro" disabled>Stop</button>
+                        <label for="practice-tool-tab-volume" class="practice-tool-tab-label">MIDI</label>
+                        <input id="practice-tool-tab-volume" type="range" min="0" max="100" step="1" value="40" aria-label="Guitar Pro MIDI volume" style="width: 90px" />
+                        <span id="practice-tool-tab-volume-value" class="practice-tool-tab-label">40%</span>
+                        <button id="practice-tool-tab-mute" type="button" aria-pressed="false">Mute</button>
                         <input id="practice-tool-tab-position" type="range" min="0" max="0" step="100" value="0" aria-label="Guitar Pro playback position" disabled />
                         <span id="practice-tool-tab-time" class="practice-tool-tab-label">0:00 / 0:00</span>
                       </div>

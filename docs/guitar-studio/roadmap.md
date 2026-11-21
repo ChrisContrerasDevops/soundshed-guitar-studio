@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 0 — Base y SDD | Arquitectura, agentes, especificación y evidencia de validación; ningún cambio funcional | P0-01…P0-08, admitiendo los bloqueos reproducibles de build |
 | 1 — MVP sobre el visor heredado | Implementados panel Score, zoom y compases; corpus GP3–8, build y pruebas disponibles. Aceptación manual incompleta | MVP-01…MVP-09 demostrados en Standalone, ADR 0002 ratificado o revisado |
-| 2 — Reproducción básica Guitar Pro | Implementados AlphaSynth 1.9.0, SoundFont local, transporte propio y cursor; escucha confirmada, hardware pendiente | GP-AUDIO-01…GP-AUDIO-07; conservar pendientes MVP de Fase 1 |
+| 2 — Reproducción básica Guitar Pro | Implementados AlphaSynth 1.9.0, SoundFont local, transporte propio, cursor, volumen/Mute y panel ajustable; escucha confirmada, hardware pendiente | GP-AUDIO-01…GP-AUDIO-07; conservar pendientes MVP de Fase 1 |
 | 3 — Evolución y distribución | Alcance decidido según evidencia: compatibilidad de plugins/plataformas, mejoras de práctica y preparación de distribución | Especificación propia antes de implementar; licencias/marca/servicios resueltos antes de publicar |
 
 No se crean fases separadas por cada prueba o documento. El trabajo pendiente está

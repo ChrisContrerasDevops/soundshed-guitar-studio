@@ -55,8 +55,28 @@ export async function exerciseAudio({ byId, view, probe, assert, pause, until, s
     const rect = document.querySelector('.at-cursor-beat')?.getBoundingClientRect();
     return rect ? `${rect.x.toFixed(1)},${rect.y.toFixed(1)}` : '';
   };
+  const beforeLayout = state().position;
+  document.getElementById('score-dock-maximize').click(); await pause(500);
+  document.getElementById('score-dock-maximize').click(); await pause(500);
+  assert(state().playing && state().position > beforeLayout, 'Layout must preserve playback');
   const first = cursor(); await pause(900);
   assert(first && first !== cursor(), 'Beat cursor must advance');
+  // Production gain controls must silence synthesis while its clock/cursor keep moving.
+  const volume = byId('volume');
+  const setVolume = value => { volume.value = String(value); volume.dispatchEvent(new Event('input')); };
+  assert(volume.value === '40', 'Default MIDI volume must be moderate');
+  setVolume(100); await pause(200);
+  assert(volume.value === '100', 'MIDI volume control');
+  byId('mute').click();
+  await pause(500); const mutedPosition = state().position; await pause(500);
+  assert(state().playing && state().position > mutedPosition, 'Mute must keep the song clock advancing');
+  assert(probe.stats.currentPeak < 0.00001, 'Mute must silence PCM');
+  setVolume(65); await pause(250);
+  assert(probe.stats.currentPeak < 0.00001 && byId('mute').getAttribute('aria-pressed') === 'true', 'Slider must retain mute');
+  byId('mute').click();
+  await until(() => probe.stats.currentPeak > 0.0001, 'Unmute must restore PCM');
+  assert(volume.value === '65', 'Unmute must restore chosen volume');
+  setVolume(40);
   click('pause'); await until(() => !state().playing, 'Pause');
   await pause(400); const paused = state().position; await pause(400);
   assert(Math.abs(state().position - paused) < 20, 'Paused position must stay put');
@@ -96,5 +116,5 @@ export async function exerciseAudio({ byId, view, probe, assert, pause, until, s
   window.fetch = nativeFetch;
   byId('audio-retry').click(); await until(() => state().ready && !state().error, 'SoundFont retry');
   assert(referenceCalls.length === 0, 'Recovery must not change reference');
-  return { ...probe.snapshot(), referenceCalls, soundFontRecovery: true, closeDuringPlayback: true };
+  return { ...probe.snapshot(), referenceCalls, soundFontRecovery: true, closeDuringPlayback: true, midiVolumeMute: true };
 }

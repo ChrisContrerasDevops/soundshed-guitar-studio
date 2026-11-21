@@ -82,3 +82,21 @@ se marca aprobado por autorizar este incremento.
 | GP-AUDIO-07 | Build arm64 y 1.482 tests UI aprobados; CTest 184/187 y dos timeouts pasan aislados; Startup heredado permanece | Sesión real guitarra+AlphaSynth, A/B Release/perf; no declarar toda la matriz aprobada |
 
 Resultados, incidencias del runner y comandos en [validación](validation.md).
+
+
+### Usabilidad de volumen y panel
+
+| ID | Resultado observable |
+| --- | --- |
+| GP-UX-01 | Slider 0–100 %, inicial 40 %, modifica solo AlphaSynth; Mute silencia PCM sin detener tiempo/cursor; Unmute recupera el valor anterior |
+| GP-UX-02 | Volumen/Mute sobreviven recreación del player y reinicio mediante app settings; valores inválidos usan defaults seguros |
+| GP-UX-03 | Separador por puntero/teclado cambia ancho respetando mínimos; ancho conservado durante sesión; responsive estrecho apilado |
+| GP-UX-04 | Maximize/Restore conserva archivo, transporte y ancho anterior; renderer se adapta, sin desbordamiento de controles |
+| GP-UX-05 | Build ARM64, suites UI y prueba WebKit de reproducción/volumen/distribución; pendientes de hardware y fallos heredados permanecen explícitos |
+
+
+Estado GP-UX al 2026-11-21: implementación, build y pruebas UI/WebKit aprobados.
+GP-UX-01/03/04 tienen evidencia en WKWebView real; GP-UX-02 verifica app settings y
+recreación en tests, con reinicio completo manual pendiente; GP-UX-05 conserva el
+fallo heredado y la continuidad con guitarra pendiente. La prueba del host aislado
+no cierra criterios de hardware. Evidencia en [validación](validation.md).

@@ -216,11 +216,12 @@
   flex-direction: row;
 }
 .main-content.has-score-dock > .tab-panel {
-  min-width: 0;
+  min-width: 360px;
+  width: 0;
 }
 .score-dock {
   display: flex;
-  flex: 0 0 46%;
+  flex: 0 0 var(--score-dock-width, 46%);
   flex-direction: column;
   min-width: 320px;
   min-height: 0;
@@ -228,6 +229,51 @@
   overflow: auto;
   border-left: 1px solid var(--border-medium);
   background: var(--bg-primary);
+}
+.score-dock-actions {
+  display: flex;
+  gap: 8px;
+}
+.score-dock-separator {
+  flex: 0 0 8px;
+  cursor: col-resize;
+  touch-action: none;
+  background: var(--border-medium);
+}
+.score-dock-separator:hover,
+.score-dock-separator:focus-visible {
+  background: var(--text-secondary);
+  outline: 2px solid var(--border-medium);
+  outline-offset: -2px;
+}
+body.score-dock-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+.main-content.score-dock-maximized > .tab-panel {
+  display: none;
+}
+.main-content.score-dock-maximized > .score-dock {
+  flex: 1 1 100%;
+  min-width: 0;
+  border: 0;
+}
+.main-content.score-dock-maximized .practice-tool-tab-stage {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+.main-content.score-dock-maximized .practice-tool-tab-viewport {
+  height: auto;
+  flex: 1;
+  min-height: 180px;
+}
+.main-content.score-dock-maximized #score-dock-content,
+.main-content.score-dock-maximized .practice-tool-tab-section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 .score-dock-heading {
   display: flex;
@@ -245,6 +291,13 @@
 @media (max-width: 1000px) {
   .main-content.has-score-dock {
     flex-direction: column;
+  }
+  .main-content.has-score-dock > .tab-panel {
+    min-width: 0;
+    width: 100%;
+  }
+  .score-dock-separator {
+    display: none;
   }
   .score-dock {
     flex: 0 0 44%;

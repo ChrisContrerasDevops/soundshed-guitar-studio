@@ -184,3 +184,24 @@ El smoke de `tools/agent-ui-debug` usa WebView2/CDP y un `.exe`; no valida WKWeb
 de macOS. En Mac usar comprobación manual documentada o automatización específica
 cuando esté disponible. Si `MixerInstanceLockTests` falla bajo carga, repetirlo
 aislado según advertencia upstream y registrar ambos resultados, sin esconderlo.
+
+
+## Usabilidad de volumen y panel
+
+`scorePlayback.test.ts` cubre ganancia inicial, valores persistidos inválidos,
+Mute sin pausa, cambio de nivel silenciado y restauración/recreación del player.
+`scoreDockLayout.test.ts` comprueba límites, pointer capture/cancelación, teclado,
+maximizado, ocultación y transición responsive. Se mantienen las suites existentes.
+
+El runner WK monta también el separador y usa eventos AppKit espaciados para
+permitir pointer capture antes de mover el puntero. Verifica arrastre real en
+ventana ancha y oculta el separador en estrecha; Maximize/Restore conserva ancho
+y SVG. Durante reproducción cambia distribución y comprueba avance del reloj.
+Mide PCM cero tras Mute, avance del tiempo y retorno de señal con Unmute, manteniendo
+65 % elegido mientras está silenciado. Sigue exigiendo cero órdenes de transporte
+nativo/preset; los únicos mensajes nuevos permitidos son app settings.
+
+Validación manual: comparar nivel MIDI sin alterar guitarra/backing, probar cursor
+silenciado y confirmar preferencias tras reiniciar SoundShed; probar arrastre y
+maximizado con amplificador real visible, zoom 50–200 % y tamaños de ventana habituales.
+Las comprobaciones con guitarra/interfaz y carga sostenida permanecen pendientes.

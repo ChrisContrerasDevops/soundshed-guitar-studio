@@ -36,7 +36,7 @@ try {
   const jam = dom(await read("/ui-components/panels/jam-panel.html"));
   document.getElementById("jam-section-panel-practice-tool").append(jam.getElementById("practice-tool-tab-section"));
   const main = dom(await read("/ui-components/main-content.html"));
-  document.querySelector("main").append(main.getElementById("score-dock"));
+  document.querySelector("main").append(main.getElementById("score-dock-separator"), main.getElementById("score-dock"));
   const messages = [];
   window.IPlugSendMsg = (json) => messages.push(JSON.parse(json));
   const panel = await import("/dist/practiceTool/tab/panel.js");
@@ -86,9 +86,27 @@ try {
   assert(surface.querySelectorAll(".practice-tool-tab-sync-layer").length === 1, "Only one marker layer after repeated opens");
   change("track", "0"); change("zoom", "90"); change("staves", "scoretab"); change("bar", "1");
   await pause(400);
+  const dock = document.getElementById('score-dock');
+  const separator = document.getElementById('score-dock-separator');
+  const initialWidth = dock.getBoundingClientRect().width;
+  if (innerWidth > 1000) {
+    send({ click: 'score-dock-separator', dragDelta: -100 });
+    await until(() => dock.getBoundingClientRect().width > initialWidth + 50, 'Native separator drag must widen score');
+    assert(dock.getBoundingClientRect().width >= 320 && document.querySelector('main > .tab-panel').getBoundingClientRect().width >= 360, 'Panel minima');
+  } else assert(separator.hidden, 'Narrow layout must hide horizontal separator');
+  const splitWidth = dock.getBoundingClientRect().width;
+  document.getElementById('score-dock-maximize').click(); await pause(700);
+  assert(dock.getBoundingClientRect().width > splitWidth || innerWidth <= 1000, 'Maximize widens score');
+  assert(surface.querySelector('svg'), 'Maximize keeps score rendered');
+  document.getElementById('score-dock-maximize').click(); await pause(700);
+  assert(Math.abs(dock.getBoundingClientRect().width - splitWidth) < 2, 'Restore keeps chosen width');
   const audio = new URLSearchParams(location.search).has("audio")
     ? await exerciseAudio({ byId, view, probe: audioProbe, assert, pause, until, send, open, workers }) : audioProbe.snapshot();
   assert(!messages.some((m) => ["setPracticeToolTransport", "seekPracticeToolFile", "setParameter", "loadPreset"].includes(m.type)), "Score audio must not send native audio/transport messages");
+  // MIDI can become ready before the worker has replaced resize placeholders.
+  document.getElementById('score-dock-maximize').click();
+  await pause(1500);
+  assert(surface.querySelector('svg') && byId('viewport').clientHeight >= 180, 'Maximized score viewport');
   const remoteResources = performance.getEntriesByType("resource").filter((entry) => /^https?:/.test(entry.name)).map((entry) => entry.name);
   assert(remoteResources.length === 0, "Local score viewing must not fetch remote resources");
   assert(document.documentElement.scrollWidth <= innerWidth, "Dock must fit the window width");

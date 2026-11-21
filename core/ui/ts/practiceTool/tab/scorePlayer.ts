@@ -1,4 +1,5 @@
 import type { AlphaTabApi, synth } from "@coderline/alphatab";
+import { getScoreVolume } from "./scoreVolume.js";
 import { alphaTabVendorUrl } from "./alphaTabLoader.js";
 
 export interface ScorePlayerState {
@@ -18,15 +19,17 @@ export class ScorePlayer {
   private loadTimer: ReturnType<typeof setTimeout> | null = null;
   private watch: ReturnType<typeof setInterval> | null = null;
   private lastProgress = 0;
+  private appliedVolume: number | null = null;
   private state: ScorePlayerState = { ready: false, playing: false, position: 0, duration: 0, error: "" };
 
   constructor(private api: AlphaTabApi, private changed: () => void, private playingState: synth.PlayerState) {
     this.loadTimer = setTimeout(() => this.fail("Score audio could not be loaded. Retry audio or reopen the score."), 20000);
     this.subscriptions.push(
-      api.player!.ready.on(() => this.loadSoundFont()),
+      api.player!.ready.on(() => { this.applyVolume(); this.loadSoundFont(); }),
       api.playerReady.on(() => {
         if (this.disposed || this.state.error) return;
         this.clearLoadTimer();
+        this.applyVolume();
         this.state.ready = true;
         this.state.duration = api.endTime;
         this.changed();
@@ -47,7 +50,18 @@ export class ScorePlayer {
         this.changed();
       }),
     );
+    this.applyVolume();
     if (api.player?.isReady) this.loadSoundFont();
+  }
+
+  applyVolume(): void {
+    if (this.disposed) return;
+    const { volume, muted } = getScoreVolume();
+    const gain = muted ? 0 : volume / 100;
+    if (gain !== this.appliedVolume) {
+      this.api.masterVolume = gain;
+      this.appliedVolume = gain;
+    }
   }
 
   getState(): ScorePlayerState {

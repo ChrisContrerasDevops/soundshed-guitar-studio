@@ -1,3 +1,4 @@
+import { initializeScoreDockLayout } from "./dockLayout.js";
 import { isJamEnabled } from "../../buildFlags.js";
 import { FEATURE_FLAGS_CHANGED_EVENT, Features, isFeatureEnabled } from "../../featureFlags.js";
 
@@ -6,10 +7,11 @@ export function initializeScoreDock(section: HTMLElement, onShown: () => void): 
   const button = document.getElementById("score-dock-toggle");
   const dock = document.getElementById("score-dock");
   const host = document.getElementById("score-dock-content");
-  const main = document.querySelector(".main-content");
+  const main = document.querySelector<HTMLElement>(".main-content");
   if (!button || !dock || !host || !main) {
     return;
   }
+  const updateLayout = initializeScoreDockLayout(main, dock);
   const home = document.createComment("Practice Tool score location");
   section.before(home);
   const show = (open: boolean) => {
@@ -21,6 +23,7 @@ export function initializeScoreDock(section: HTMLElement, onShown: () => void): 
     dock.hidden = !open;
     main.classList.toggle("has-score-dock", open);
     button.setAttribute("aria-expanded", String(open));
+    updateLayout();
     if (open) {
       onShown();
       document.getElementById("practice-tool-tab-open")?.focus();

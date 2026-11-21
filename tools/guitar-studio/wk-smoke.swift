@@ -64,13 +64,18 @@ final class Smoke: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNa
             let encoded = String(data: try! JSONSerialization.data(withJSONObject: [id]), encoding: .utf8)!
             web.evaluateJavaScript("(() => { const el=document.getElementById(\(encoded)[0]); el.scrollIntoView({block:'nearest'}); const r=el.getBoundingClientRect(); return [r.x+r.width/2,r.y+r.height/2]; })()") { result, error in
                 guard let coordinates = result as? [Double], coordinates.count == 2 else { return }
+                NSApp.activate(ignoringOtherApps: true)
                 self.window.makeKeyAndOrderFront(nil)
                 let local = NSPoint(x: coordinates[0], y: self.web.isFlipped ? coordinates[1] : self.web.bounds.height - coordinates[1])
                 let point = self.web.convert(local, to: nil)
                 print("Native click \(id): DOM=\(coordinates), window=\(point), web=\(self.web.frame), key=\(self.window.isKeyWindow)")
                 fflush(stdout)
-                for kind in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-                    if let event = NSEvent.mouseEvent(with: kind, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: self.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { self.window.sendEvent(event) }
+                let delta = body["dragDelta"] as? Double
+                let kinds: [NSEvent.EventType] = delta == nil ? [.leftMouseDown, .leftMouseUp] : [.leftMouseDown, .leftMouseDragged, .leftMouseUp]
+                for (index, kind) in kinds.enumerated() {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + Double(index + 1) * 0.1) {
+                    if let event = NSEvent.mouseEvent(with: kind, location: NSPoint(x: point.x + (kind == .leftMouseDown ? 0 : delta ?? 0), y: point.y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: self.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { self.window.sendEvent(event) }
+                    }
                 }
             }
         }

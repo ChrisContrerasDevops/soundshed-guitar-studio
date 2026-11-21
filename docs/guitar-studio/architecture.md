@@ -212,3 +212,25 @@ directo al target Standalone arm64, sin instalar plugins. Ninja es opcional;
 Unix Makefiles es una alternativa. Comandos y bloqueos en [validación](validation.md).
 El deployment target del binario no demuestra que todas las APIs WebKit del visor
 funcionen desde macOS 11; el mínimo soportado del producto queda por comprobar.
+
+
+### Volumen y distribución del visor (2026-11-21)
+
+`scoreVolume.ts` lee/escribe `practiceTool.scoreVolume` (porcentaje, default 40) y
+`practiceTool.scoreMuted` (booleano, default false) mediante `appSettingsStore` y
+el mensaje `setSetting` existente. No hay almacenamiento paralelo ni cambio de
+contrato nativo. `stateHandlers.ts` aplica las preferencias recibidas al iniciar
+y en cambios notificados; nuevos players/reintentos leen el mismo estado.
+
+Se verificaron tipos y implementación del paquete instalado alphaTab 1.9.0:
+`AlphaTabApi.masterVolume` delega al player; AlphaSynth admite ganancia 0–1.
+`ScorePlayer.applyVolume()` aplica volumen/100 o cero si Mute está activo. Solo
+existe ScorePlayer en modo Synth: nunca se modifica el volumen del handler externo.
+El valor seleccionado se conserva separado del silencio, sin detener el clock.
+
+`dockLayout.ts` conserva el ancho solo en la instancia de sesión. Usa Pointer Events
+con captura, cancelación, separador accesible por teclado y límites 320 px Score /
+360 px área de amplificador. A <=1000 px se mantiene apilado. Maximize oculta el
+panel principal con CSS sin destruirlo; Restore recupera el ancho previo. La
+`ResizeObserver` interna de alphaTab (`HtmlElementContainer` de la versión instalada)
+recalcula el render manteniendo API, zoom, archivo y transporte.

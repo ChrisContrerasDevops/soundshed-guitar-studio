@@ -93,3 +93,21 @@ el dispositivo elegido en SoundShed. No hay mezcla de AlphaSynth en el DSP JUCE.
 No se añade sincronización nueva de vídeo/backing tracks, tempo ajustable, bucles,
 edición ni exportación. La reproducción simultánea con guitarra requiere la
 comprobación manual pendiente; los tests de señal offline no la sustituyen.
+
+
+### Usabilidad Score & Tab — incremento del 2026-11-21
+
+Volumen MIDI 0–100 %, inicialmente 40 %, y Mute/Unmute junto al transporte propio.
+Mute aplica ganancia cero sin pausar ni mover el cursor; Unmute restaura el valor
+seleccionado. Ajustar el slider silenciado actualiza ese valor sin desactivar Mute.
+Volumen y estado Mute se conservan usando app settings existentes, se aplican a
+nuevos players/reintentos y afectan exclusivamente AlphaSynth. No se envía ganancia
+al transporte de referencia ni al motor de guitarra.
+
+En disposición horizontal, arrastrar el separador amplía Score respetando mínimos
+funcionales de ambos paneles; el ancho se conserva durante la sesión. El separador
+admite teclado. Maximizar ocupa el área de trabajo dentro de la aplicación;
+Restore recupera la distribución/ancho anterior. Controles y zoom siguen accesibles.
+La disposición estrecha mantiene apilado responsive sin arrastre horizontal.
+alphaTab debe recalcular el render al cambiar el ancho; no se crea otra instancia
+ni se reinicia el transporte al redimensionar. No se añaden loops ni edición.

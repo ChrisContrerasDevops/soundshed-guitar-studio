@@ -545,3 +545,6 @@ export function retryScoreAudio(): void {
   scorePlayer = new ScorePlayer(api, () => callbacks?.onPlaybackChanged?.(), namespace.synth.PlayerState.Playing);
   callbacks?.onPlaybackChanged?.();
 }
+
+/** Applies persisted MIDI gain only to the owned synthesizer, never external media. */
+export function refreshScoreVolume(): void { scorePlayer?.applyVolume(); }

@@ -1,9 +1,11 @@
-# Tarea actual — Fase 2: reproducción Guitar Pro con AlphaSynth
+# Tarea actual — Fase 2: volumen y distribución Score & Tab
 
-**Estado al 2026-11-21:** implementada y validada técnicamente; escucha, controles y
-cursor confirmados por el usuario. Aceptación completa pendiente de hardware y
-matriz manual conservada de Fase 1. No hay bloqueo de build o reproducción básica.
-**HEAD de entrada/salida:** `db9180eb24a85002f63defcd302b108cf88e1041`; sin commits/push.
+**Estado al 2026-11-21:** incremento de usabilidad implementado: volumen/Mute MIDI
+persistentes y panel redimensionable/maximizable. Build arm64 y 1.488 pruebas UI
+aprobados; arrastre, distribución y PCM/Mute comprobados en WKWebView. Validación
+manual de controles/persistencia y continuidad con hardware pendientes.
+**HEAD de entrada:** `530677ba635fb7d0ada7d5d7d92a8305a718269b`, árbol limpio.
+Sin commits/push; la fase AlphaSynth previa fue incorporada por el usuario.
 **Base upstream:** `a9f4fec1123d51218e090decaceec44c455740b5`.
 
 ## Resultado
@@ -23,9 +25,22 @@ La confirmación manual fue: «Se escucha y funcionan los controles y el cursor�
 límites; [aceptación](guitar-studio/acceptance.md) asigna la evidencia a cada criterio.
 [ADR 0003](adr/0003-alphasynth-score-playback.md) documenta la decisión arquitectónica.
 
+## Usabilidad añadida
+
+Volumen inicial 40 % (0–100) y Mute/Unmute afectan solo ScorePlayer/AlphaSynth.
+App settings existentes conservan nivel y silencio, incluidos nuevos players.
+Separador horizontal por puntero/teclado, mínimos Score 320 / amplificador 360 px,
+Maximize/Restore y ancho conservado en sesión; a <=1000 px sigue apilado.
+ResizeObserver existente de alphaTab recalcula el visor sin sustituir la API.
+
+Los resultados anteriores de 1.482 tests/CTest pertenecen a la entrada AlphaSynth.
+Este incremento pasa 1.488 tests, core selectivo 2/3 con Startup heredado y WK a
+1200/800 px. No hubo una nueva suite core completa ni A/B; ver validación.
+
 ## Siguiente acción concreta
 
-Completar GP-AUDIO-04/07 y MVP-03/08 cuando haya guitarra/interfaz: preset NAM+IR+FX,
+Confirmar controles nuevos en Standalone y volumen/Mute tras reiniciar. Después,
+completar GP-AUDIO-04/07 y MVP-03/08 cuando haya guitarra/interfaz: preset NAM+IR+FX,
 misma entrada y ajustes que la base, partitura reproduciendo mientras se cambia
 pista/zoom y se ajustan efectos. Registrar dispositivos macOS/JUCE, frecuencias,
 buffers, cortes, latencia y carga según [pruebas](guitar-studio/testing.md).

@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AlphaTabApi } from "@coderline/alphatab";
+import { recordAppSetting, replaceAppSettings } from "../ts/appSettingsStore.js";
+import { getScoreVolume, SCORE_VOLUME_KEY, SCORE_MUTED_KEY } from "../ts/practiceTool/tab/scoreVolume.js";
 import { ScorePlayer } from "../ts/practiceTool/tab/scorePlayer.js";
 
 function event<T = void>() {
@@ -11,6 +13,7 @@ class FakeApi {
   playerReady = event();
   playerStateChanged = event<{ state: number; stopped: boolean }>();
   playerPositionChanged = event<{ currentTime: number; endTime: number; isSeek: boolean }>();
+  masterVolume = 1;
   isReadyForPlayback = false;
   endTime = 20000;
   timePosition = 0;
@@ -26,6 +29,7 @@ let player: ScorePlayer;
 let changed: ReturnType<typeof vi.fn>;
 const validResponse = () => ({ ok: true, arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer });
 beforeEach(() => {
+  replaceAppSettings({});
   vi.useFakeTimers();
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(validResponse()));
   api = new FakeApi(); changed = vi.fn();
@@ -34,6 +38,27 @@ afterEach(() => { player?.dispose(); vi.useRealTimers(); vi.unstubAllGlobals(); 
 const mount = () => { player = new ScorePlayer(api as unknown as AlphaTabApi, changed, 1); return player; };
 
 describe("score synthesis lifecycle", () => {
+  it("uses moderate gain, mutes without stopping transport and restores selected gain", () => {
+    mount(); api.ready(); expect(api.masterVolume).toBe(0.4);
+    player.play(); api.position(1000);
+    recordAppSetting(SCORE_VOLUME_KEY, 73); player.applyVolume(); expect(api.masterVolume).toBe(0.73);
+    recordAppSetting(SCORE_MUTED_KEY, true); player.applyVolume(); expect(api.masterVolume).toBe(0);
+    api.position(2000); expect(player.getState()).toMatchObject({ playing: true, position: 2000 });
+    expect(api.pause).not.toHaveBeenCalled(); expect(api.stop).not.toHaveBeenCalled();
+    recordAppSetting(SCORE_VOLUME_KEY, 25); player.applyVolume(); expect(api.masterVolume).toBe(0);
+    recordAppSetting(SCORE_MUTED_KEY, false); player.applyVolume(); expect(api.masterVolume).toBe(0.25);
+    player.dispose(); mount(); expect(api.masterVolume).toBe(0.25);
+  });
+  it("validates persisted preferences and restores mute after player recreation", () => {
+    replaceAppSettings({ [SCORE_VOLUME_KEY]: "broken", [SCORE_MUTED_KEY]: "true" });
+    expect(getScoreVolume()).toEqual({ volume: 40, muted: false });
+    recordAppSetting(SCORE_VOLUME_KEY, 150); expect(getScoreVolume().volume).toBe(100);
+    recordAppSetting(SCORE_VOLUME_KEY, -3); expect(getScoreVolume().volume).toBe(0);
+    replaceAppSettings({ [SCORE_VOLUME_KEY]: 65, [SCORE_MUTED_KEY]: true });
+    mount(); api.ready(); expect(api.masterVolume).toBe(0);
+    player.dispose(); mount(); expect(api.masterVolume).toBe(0);
+    recordAppSetting(SCORE_MUTED_KEY, false); player.applyVolume(); expect(api.masterVolume).toBe(0.65);
+  });
   it("loads local SoundFont once and never starts on load/ready", async () => {
     mount(); api.player.ready.emit(); await vi.advanceTimersByTimeAsync(0);
     expect(fetch).toHaveBeenCalledOnce();

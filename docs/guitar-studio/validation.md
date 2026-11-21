@@ -1,6 +1,53 @@
 # Validación de Guitar Studio
 
 
+## Usabilidad Score & Tab — 2026-11-21
+
+HEAD inicial `530677ba635fb7d0ada7d5d7d92a8305a718269b`, árbol limpio: el usuario
+incorporó el incremento AlphaSynth previo. Especificación y criterios GP-UX-01…05
+se escribieron antes del código. Se conservan los pendientes y evidencia históricos.
+Logs/reportes en `.cache/score-usability-2026-11-21/` (ignorados por Git).
+
+| Validación | Resultado |
+| --- | --- |
+| UI `npm --prefix core/ui run build` y `run verify` | **177 archivos / 1.488 pruebas aprobados** frente a 176/1.482; tipos, ESLint, ciclos (0), estado, protocolo, tamaños y estilos aprobados (`ui-verify-final.log`) |
+| Nuevas pruebas | Ganancia/Mute/preferencias y recreación de player; cuatro casos de layout por puntero/teclado/responsive |
+| Standalone Release | **Build arm64 aprobado**, assets comparados con fuente (`standalone-build.log`, `bundle-check.json`); abierto normalmente, PID inicial 72349 |
+| WKWebView 1200 px | **Aprobado**, arrastre nativo amplía panel, mínimos, Maximize/Restore, audio y Mute; `wk-1200-final/wk-report.json`; captura maximizada final `wk-1200-settled/` |
+| WKWebView 800 px | **Aprobado**, separador oculto, disposición apilada, Maximize/Restore y audio/Mute; `wk-800/wk-report.json` |
+| Core selectivo | **2/3 aprobados**: PracticeToolCrossfadeTests y PracticeTabMessagesTests; mismo StartupPresetDeferralTests heredado (`ctest-targeted.log`) |
+| DSP/bridge/dependencias | Sin cambios C++/DSP, contratos, manifests, lockfiles o submódulos. Sin commits/push |
+
+El build usa el CMake local/target de Fase 2 descrito abajo; se tocó únicamente el
+`link.txt` generado para activar el empaquetado POST_BUILD heredado. Las pruebas core
+reutilizan el binario Debug existente: no hay cambios en sus fuentes. No se repitió
+la suite core completa ni A/B offline por este cambio de UI; la evidencia previa
+permanece separada, incluido StartupPresetDeferralTests y los timeouts aislados.
+
+En WebKit real se observó salida AudioWorklet y PCM no silencioso; tras Mute el pico
+bajó de 0,00001 mientras el tiempo siguió avanzando, y Unmute recuperó señal con el
+65 % seleccionado durante silencio. Cambiar distribución durante reproducción
+conservó el reloj; no se enviaron órdenes al backing ni parámetros/presets. Se
+mantienen 20 ciclos, importación GP3–8, errores, seek/cursor y recuperación SoundFont.
+El host aislado no contiene DSP de guitarra y no certifica continuidad con hardware.
+
+La primera automatización de arrastre falló porque enviaba down/move/up juntos;
+`wk-1200/` conserva ese resultado. Se espaciaron 100 ms los eventos de su ventana
+AppKit para permitir pointer capture, y la repetición pasó sin cambio de producto.
+La captura del runner espera al render asíncrono antes de evaluar la vista maximizada.
+
+La API se verificó en `alphaTab.d.ts` y `alphaTab.js` del paquete **1.9.0 instalado**:
+`AlphaTabApi.masterVolume`/AlphaSynth admiten ganancia 0–1; no se llama a esa propiedad
+en modo referencia. Valores de volumen/Mute usan `setSetting` y app settings del
+host. Tests simulan llegada de preferencias y recreación; la persistencia completa
+tras reinicio de la aplicación y la revisión manual de los nuevos controles se
+registrarán cuando las confirme el usuario. No se afirma una escucha nueva por
+el solo éxito del runner.
+
+Se mantienen pendientes guitarra/interfaz con NAM+IR+FX, CPU/memoria sostenida,
+archivos grandes, matriz manual y procedencia de SoundFont antes de distribución.
+
+
 ## Fase 2 — reproducción AlphaSynth, 2026-11-21
 
 HEAD de entrada y de salida: `db9180eb24a85002f63defcd302b108cf88e1041`, Fase 1

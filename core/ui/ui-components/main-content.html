@@ -13,10 +13,14 @@
 
       <!--#include:ui-components/panels/settings-panel.html-->
 
+      <div id="score-dock-separator" class="score-dock-separator" role="separator" aria-label="Score panel width" aria-orientation="vertical" aria-controls="score-dock" tabindex="0" hidden></div>
       <aside id="score-dock" class="score-dock" aria-label="Guitar Pro score and tablature" hidden>
         <div class="score-dock-heading">
           <strong>Score &amp; Tab</strong>
-          <button id="score-dock-hide" type="button" class="secondary" aria-label="Hide score panel">Hide</button>
+          <div class="score-dock-actions">
+            <button id="score-dock-maximize" type="button" class="secondary" aria-label="Maximize score panel" aria-pressed="false">Maximize</button>
+            <button id="score-dock-hide" type="button" class="secondary" aria-label="Hide score panel">Hide</button>
+          </div>
         </div>
         <div id="score-dock-content"></div>
       </aside>
