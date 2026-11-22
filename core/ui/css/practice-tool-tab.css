@@ -317,3 +317,30 @@ body.score-dock-resizing {
   width: 140px;
   max-width: 100%;
 }
+
+.score-practice {
+  min-width: 0;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid var(--border-medium);
+}
+.score-practice input[type="number"] { width: 64px; }
+.score-practice input[type="range"] { width: 120px; max-width: 100%; }
+.score-midi-tracks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.score-midi-track { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.score-midi-track span { overflow-wrap: anywhere; }
+.score-practice button[aria-pressed="true"] { background: var(--border-medium); font-weight: bold; }
+
+/* Keep expanded practice controls from compressing the score stage into other rows. */
+.main-content.score-dock-maximized .practice-tool-tab-section > :not(.practice-tool-tab-stage) {
+  flex-shrink: 0;
+}
+.main-content.score-dock-maximized .practice-tool-tab-stage {
+  flex: 1 0 180px;
+  min-height: 180px;
+}
+
+.practice-tool-tab-surface .at-selection div {
+  background: rgba(64, 120, 220, 0.2);
+  pointer-events: none;
+}

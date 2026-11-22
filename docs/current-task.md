@@ -1,60 +1,49 @@
-# Tarea actual — Fase 2: volumen y distribución Score & Tab
+# Tarea actual — Fase 2: herramientas de práctica Score & Tab
 
-**Estado al 2026-11-21:** incremento de usabilidad implementado: volumen/Mute MIDI
-persistentes y panel redimensionable/maximizable. Build arm64 y 1.488 pruebas UI
-aprobados; arrastre, distribución y PCM/Mute comprobados en WKWebView. Validación
-manual de controles/persistencia y continuidad con hardware pendientes.
-**HEAD de entrada:** `530677ba635fb7d0ada7d5d7d92a8305a718269b`, árbol limpio.
-Sin commits/push; la fase AlphaSynth previa fue incorporada por el usuario.
+**Estado al 2026-11-21:** velocidad 50–150 %, loop A–B y Mute/Solo implementados.
+Validación UI: 178 archivos / 1.497 pruebas. Build y comprobaciones WebKit finales
+se registran en [validación](guitar-studio/validation.md). Aceptación completa sigue
+parcial por hardware y matriz manual conservada.
+**HEAD de entrada:** `cb8571a4a6f436171d77cfff856fd39019fd53d1`, árbol limpio;
+el usuario incorporó el incremento de volumen/panel. Sin commits/push.
 **Base upstream:** `a9f4fec1123d51218e090decaceec44c455740b5`.
 
 ## Resultado
 
-Una AlphaTabApi 1.9.0 sirve al visor y a AlphaSynth. Hay Play, Pause, Stop, búsqueda,
-cursor, carga SoundFont local, error recuperable y limpieza al cerrar/reemplazar.
-Playback diferencia Guitar Pro de Follow reference; no se altera el transporte
-heredado ni el motor DSP. La guitarra mantiene JUCE; la partitura usa la salida
-predeterminada macOS. Sin nuevas dependencias ni cambios globales.
+Una AlphaTabApi 1.9.0 conserva parser, renderer, cursor y AlphaSynth. Practice tools
+contiene velocidad por pasos de 5 y Reset, A/B inclusivo por compases, Enable/Disable
+loop/Clear, pistas Mute y Solo exclusivo. Solo restaura Mute manual al salir;
+canales compartidos se controlan juntos y están señalados. Cambiar pista visual
+no modifica mezcla. Stop con loop vuelve a A. Cambiar canción reinicia herramientas;
+reintentar audio o cambiar modo conserva estado sin autoplay.
 
-Build Release arm64, 1.482 tests UI y pruebas WKWebView a 1200/800 px aprobados.
-CTest completo: 184/187; los dos timeouts nuevos pasan aislados (2/2), permanece
-StartupPresetDeferralTests heredado. No ocultar el resultado de la primera ejecución.
-La confirmación manual fue: «Se escucha y funcionan los controles y el cursor».
+Se mantienen volumen/Mute general persistidos, Play/Pause/Stop/seek, zoom, panel
+redimensionable y Maximize/Restore. El desplegable Practice tools empieza cerrado
+para conservar espacio de lectura. Sin cambios DSP, presets, backing tracks, bridge,
+dependencias ni configuraciones globales.
 
-[Validación](guitar-studio/validation.md) conserva comandos, reportes, incidencias y
-límites; [aceptación](guitar-studio/acceptance.md) asigna la evidencia a cada criterio.
-[ADR 0003](adr/0003-alphasynth-score-playback.md) documenta la decisión arquitectónica.
+[Especificación](guitar-studio/product.md), [aceptación](guitar-studio/acceptance.md),
+[arquitectura](guitar-studio/architecture.md) y [pruebas](guitar-studio/testing.md)
+distinguen implementación de evidencia. StartupPresetDeferralTests sigue heredado;
+la repetición selectiva core se registra sin ocultar ese fallo.
 
-## Usabilidad añadida
+## Siguiente comprobación concreta
 
-Volumen inicial 40 % (0–100) y Mute/Unmute afectan solo ScorePlayer/AlphaSynth.
-App settings existentes conservan nivel y silencio, incluidos nuevos players.
-Separador horizontal por puntero/teclado, mínimos Score 320 / amplificador 360 px,
-Maximize/Restore y ancho conservado en sesión; a <=1000 px sigue apilado.
-ResizeObserver existente de alphaTab recalcula el visor sin sustituir la API.
+En Standalone: abrir ejercicio Guitar/Bass, desplegar Practice tools, escuchar
+50/100/150 % (misma afinación), loop A=2/B=2, Pause/Stop/Reset/Disable y Solo/Mute.
+Confirmar con guitarra/interfaz NAM+IR+FX que silenciar guitarra MIDI deja bajos y
+otros instrumentos mientras continúa la guitarra real. Registrar dispositivos,
+frecuencias/buffers, cortes, latencia y carga según la estrategia existente.
+El usuario no disponía de hardware en la última confirmación; no sustituirlo con
+PCM sintetizado ni pruebas offline. La escucha confirmada en el incremento original
+AlphaSynth no certifica estos controles nuevos.
 
-Los resultados anteriores de 1.482 tests/CTest pertenecen a la entrada AlphaSynth.
-Este incremento pasa 1.488 tests, core selectivo 2/3 con Startup heredado y WK a
-1200/800 px. No hubo una nueva suite core completa ni A/B; ver validación.
+Se conservan pendientes de Fase 1 y usabilidad: matriz diálogo/arrastre por formato,
+recall con original movido, arranque frío sin red, memoria/CPU, archivos grandes y
+preferencias de volumen/Mute tras reinicio real. La causa de la ventana negra
+histórica no se aisló. Continuidad de guitarra, A/B Release y perf siguen pendientes.
 
-## Siguiente acción concreta
-
-Confirmar controles nuevos en Standalone y volumen/Mute tras reiniciar. Después,
-completar GP-AUDIO-04/07 y MVP-03/08 cuando haya guitarra/interfaz: preset NAM+IR+FX,
-misma entrada y ajustes que la base, partitura reproduciendo mientras se cambia
-pista/zoom y se ajustan efectos. Registrar dispositivos macOS/JUCE, frecuencias,
-buffers, cortes, latencia y carga según [pruebas](guitar-studio/testing.md).
-El usuario no disponía de hardware en su última comprobación; no sustituirlo con
-señal sintetizada, tests offline o ausencia de cambios de fuente.
-
-Se conservan los pendientes de Fase 1: matriz de diálogo/arrastre por generación,
-controles manuales, recall con original movido, arranque sin red, memoria/CPU y
-archivos grandes. La ventana negra histórica no reapareció en el reporte actual,
-pero su causa no se aisló. Un NAM temporal ausente en preview figura en el log de
-sesión; no se atribuye al visor ni se repara fuera del alcance.
-
-Antes de distribuir, revisar procedencia de las muestras del SF2 (licencia declarada
-Apache-2.0), marca/servicios y demás obligaciones; ver [integración](guitar-studio/integration.md).
-No implementar Fase 3, sincronización nueva, edición, tempo/bucles avanzados ni
-corregir deuda heredada sin especificación/encargo. No cerrar criterios manuales
-por inferencia ni realizar commits/push.
+Antes de distribuir: procedencia completa de muestras SONiVOX (licencia declarada
+Apache-2.0), marca/servicios y obligaciones del artefacto; ver integración. No ampliar
+a edición, grabación o sincronización nueva ni reparar deuda ajena. No realizar
+commits/push ni cerrar criterios manuales por inferencia.

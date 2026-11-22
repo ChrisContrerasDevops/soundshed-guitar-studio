@@ -16,7 +16,7 @@ function event() {
 class FakeApi {
   static instances: FakeApi[] = [];
   settings = { display: { scale: 0.9 }, player: {} };
-  score = { title: "Fixture", tracks: [{ index: 0, name: "Guitar" }, { index: 1, name: "Bass" }], masterBars: Array.from({ length: 12 }) };
+  score = { title: "Fixture", tracks: [{ index: 0, name: "Guitar", playbackInfo: { primaryChannel: 0, secondaryChannel: 1, isMute: false, isSolo: false } }, { index: 1, name: "Bass", playbackInfo: { primaryChannel: 2, secondaryChannel: 3, isMute: false, isSolo: false } }], masterBars: Array.from({ length: 12 }) };
   boundsLookup = { findMasterBarByIndex: (index: number) => ({ realBounds: { x: 20, y: index * 100 } }) };
   scoreLoaded = event(); midiLoaded = event(); postRenderFinished = event(); error = event(); playerReady = event(); beatMouseDown = event();
   destroy = vi.fn(); updateSettings = vi.fn(); render = vi.fn(() => this.postRenderFinished.emit()); renderTracks = vi.fn();

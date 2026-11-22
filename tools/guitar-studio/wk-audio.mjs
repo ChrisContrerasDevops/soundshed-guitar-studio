@@ -88,6 +88,45 @@ export async function exerciseAudio({ byId, view, probe, assert, pause, until, s
   await until(() => state().position >= 12000, 'Seek during playback');
   click('stop'); await until(() => !state().playing && state().position === 0, 'Stop must reset');
   await pause(400); assert(probe.stats.currentPeak < 0.00001, 'Stop must silence output');
+  byId("practice-options").open = true;
+  const practice = () => view.getScorePractice();
+  const speed = byId('speed');
+  const setSpeed = value => { speed.value = String(value); speed.dispatchEvent(new Event('input')); };
+  setSpeed(50); click('play'); await until(() => state().playing && state().position > 300, 'Practice speed start');
+  const slowDuration = state().duration;
+  setSpeed(150); await pause(500);
+  assert(state().playing && practice().getState().speed === 150, 'Live tempo change must keep playing');
+  assert(slowDuration > state().duration * 2.5, 'MIDI duration must scale with speed');
+  byId('loop-start').value = '2'; byId('loop-end').value = '2'; byId('loop-apply').click();
+  assert(practice().getState().loopEnabled, 'A–B must enable');
+  await until(() => document.querySelector('.at-selection div')?.getBoundingClientRect().width > 1, 'Loop range must be highlighted');
+  assert(getComputedStyle(document.querySelector('.at-selection div')).backgroundColor !== 'rgba(0, 0, 0, 0)', 'Loop highlight must be visible');
+  let previousLoopTime = state().position, wraps = 0;
+  const loopDeadline = performance.now() + 6500;
+  while (performance.now() < loopDeadline && wraps < 2) {
+    await pause(60); const position = state().position;
+    if (position < previousLoopTime - 300) wraps++;
+    previousLoopTime = position;
+  }
+  assert(wraps >= 2 && state().playing, 'Selected bar must repeat');
+  click('stop'); await until(() => !state().playing && state().position > 1000, 'Loop Stop must return to A, not zero');
+  assert(practice().getState().loopEnabled, 'Stop retains loop');
+  click('play'); await until(() => state().playing, 'Resume loop');
+  click('pause'); await until(() => !state().playing, 'Pause with loop');
+  setSpeed(100); assert(practice().getState().loopEnabled, 'Pause/speed must retain loop');
+  byId('loop-enabled').click(); assert(!practice().getState().loopEnabled, 'Disable loop');
+  view.seekScore(18000); click('play'); await until(() => state().position > 18500, 'Disabled loop must allow whole-song seek');
+  byId('loop-clear').click(); assert(practice().getState().loopStart === null, 'Clear loop');
+  const trackButton = (index, action) => byId('midi-tracks').querySelector(`[data-track-index="${index}"][data-track-action="${action}"]`);
+  trackButton(0, 'mute').click(); assert(practice().getState().tracks[0].muted, 'Mute guitar independently');
+  await until(() => probe.stats.currentPeak > 0.0001, 'Bass accompaniment must remain audible');
+  trackButton(1, 'mute').click(); await pause(800);
+  assert(probe.stats.currentPeak < 0.00001, 'Muting all tracks must silence output');
+  trackButton(0, 'solo').click(); await until(() => probe.stats.currentPeak > 0.0001, 'Solo overrides previous mute temporarily');
+  trackButton(0, 'solo').click(); await pause(500);
+  assert(probe.stats.currentPeak < 0.00001 && practice().getState().tracks.every(track => track.muted), 'Solo off restores prior mute states');
+  trackButton(0, 'mute').click(); trackButton(1, 'mute').click();
+  byId('speed-reset').click(); click('stop'); await until(() => !state().playing, 'Practice stop');
   assert(probe.stats.trustedPlay, 'Playback must start from a native user gesture');
   assert(probe.contexts.some(c => c.state === 'running'), 'AudioContext must run');
   // Keeping the reference connected must never drive or stop score synthesis.
@@ -96,12 +135,15 @@ export async function exerciseAudio({ byId, view, probe, assert, pause, until, s
   view.setTabReference({ isAvailable: () => true, isPlaying: () => false, positionMs: () => 7000, durationMs: () => 30000,
     seekMs: () => referenceCalls.push('seek'), play: () => referenceCalls.push('play'), pause: () => referenceCalls.push('pause'),
     subscribe: callback => { referenceChanged = callback; return () => {}; }, dispose: () => {} });
+  practice().setSpeed(125); practice().toggleMute(0);
+  practice().setLoop(2, 2); practice().setLoopEnabled(true);
   view.setPlaybackMode('reference');
   await until(() => probe.contexts.every(c => c.state === 'closed'), 'Reference mode must release synthesis');
   view.playScore(); view.pauseScore(); view.stopScore();
   view.setPlaybackMode('score');
   await until(() => state().ready, 'Return to score audio');
-  click('play'); await until(() => state().position > 500, 'Playback after mode change');
+  assert(practice().getState().speed === 125 && practice().getState().loopEnabled && practice().getState().tracks[0].muted, 'Mode change retains practice settings');
+  click('play'); await until(() => state().playing && state().position > 500, 'Playback after mode change');
   referenceChanged(); assert(state().playing, 'Reference event must not pause score');
   assert(referenceCalls.length === 0, 'Score transport must not send reference commands');
   byId('close').click();
@@ -112,9 +154,13 @@ export async function exerciseAudio({ byId, view, probe, assert, pause, until, s
     ? Promise.resolve(new Response('', {status: 503})) : nativeFetch(url, options);
   await open('reading-exercise.gp');
   await until(() => state().error.includes('503'), 'SoundFont failure must be visible');
+  assert(practice().getState().speed === 100 && !practice().getState().loopEnabled && !practice().getState().tracks[0].muted, 'New song resets practice settings');
+  practice().setSpeed(115);
   assert(document.querySelector('#practice-tool-tab-surface svg'), 'SoundFont failure must preserve notation');
   window.fetch = nativeFetch;
   byId('audio-retry').click(); await until(() => state().ready && !state().error, 'SoundFont retry');
   assert(referenceCalls.length === 0, 'Recovery must not change reference');
-  return { ...probe.snapshot(), referenceCalls, soundFontRecovery: true, closeDuringPlayback: true, midiVolumeMute: true };
+  assert(practice().getState().speed === 115, 'Retry retains practice speed');
+  practice().setSpeed(100);
+  return { ...probe.snapshot(), referenceCalls, soundFontRecovery: true, closeDuringPlayback: true, midiVolumeMute: true, practiceTools: { loopWraps: wraps, slowDuration, speedLoopTrackMix: true } };
 }

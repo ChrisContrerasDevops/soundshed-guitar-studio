@@ -314,7 +314,33 @@
                       <span id="practice-tool-tab-audio-status" class="practice-tool-tab-label" role="status"></span>
                       <button id="practice-tool-tab-audio-retry" type="button" hidden>Retry audio</button>
                     </div>
-                    <div id="practice-tool-tab-audio-hint" class="settings-hint" hidden>Score audio uses the Mac’s default output. All song tracks play; the track selector changes the notation.</div>
+                    <details id="practice-tool-tab-practice-options" hidden>
+                      <summary>Practice tools — speed, A–B, MIDI tracks</summary>
+                    <fieldset id="practice-tool-tab-practice" class="score-practice" hidden disabled>
+                      <legend>Guitar Pro practice</legend>
+                      <div class="practice-tool-tab-toolbar">
+                        <label for="practice-tool-tab-speed">Speed</label>
+                        <input id="practice-tool-tab-speed" type="range" min="50" max="150" step="5" value="100" aria-label="Guitar Pro speed" />
+                        <output id="practice-tool-tab-speed-value" for="practice-tool-tab-speed">100%</output>
+                        <button id="practice-tool-tab-speed-reset" type="button">Reset 100%</button>
+                      </div>
+                      <div class="practice-tool-tab-toolbar">
+                        <label for="practice-tool-tab-loop-start">A bar</label>
+                        <input id="practice-tool-tab-loop-start" type="number" min="1" step="1" aria-label="Loop start bar" />
+                        <label for="practice-tool-tab-loop-end">B bar</label>
+                        <input id="practice-tool-tab-loop-end" type="number" min="1" step="1" aria-label="Loop end bar inclusive" />
+                        <button id="practice-tool-tab-loop-apply" type="button">Set A–B</button>
+                        <button id="practice-tool-tab-loop-enabled" type="button" aria-pressed="false">Enable loop</button>
+                        <button id="practice-tool-tab-loop-clear" type="button">Clear</button>
+                        <span id="practice-tool-tab-loop-status" role="status"></span>
+                      </div>
+                      <details open>
+                        <summary>MIDI tracks — accompaniment</summary>
+                        <div id="practice-tool-tab-midi-tracks" class="score-midi-tracks"></div>
+                      </details>
+                    </fieldset>
+                    </details>
+                    <div id="practice-tool-tab-audio-hint" class="settings-hint" hidden>Score audio uses the Mac’s default output. The track selector changes notation; MIDI tracks controls change accompaniment.</div>
                     <div class="practice-tool-tab-toolbar" id="practice-tool-tab-reading" aria-label="Score navigation" hidden>
                       <button id="practice-tool-tab-previous" type="button" aria-label="Previous bar">←</button>
                       <label for="practice-tool-tab-bar" class="practice-tool-tab-label">Bar</label>

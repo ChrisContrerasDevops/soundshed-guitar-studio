@@ -205,3 +205,26 @@ Validación manual: comparar nivel MIDI sin alterar guitarra/backing, probar cur
 silenciado y confirmar preferencias tras reiniciar SoundShed; probar arrastre y
 maximizado con amplificador real visible, zoom 50–200 % y tamaños de ventana habituales.
 Las comprobaciones con guitarra/interfaz y carga sostenida permanecen pendientes.
+
+
+## Herramientas de práctica MIDI
+
+`scorePractice.test.ts` cubre pasos/límites/Reset de velocidad, rangos inclusivos con
+repeticiones, un solo compás, intervalos inválidos y pasadas ausentes, desactivar /
+Clear, Solo temporal/restauración, nombres vacíos, canales compartidos y disposición.
+`scorePlayback.test.ts` añade Stop con A distinto de cero. Los tests de lectura
+siguen comprobando que seleccionar pista visual no controla transporte.
+
+El runner WK ejerce los controles de producción: cambia 50→150 en marcha y compara
+la duración escalada, observa dos vueltas reales de un loop de un compás, Pause /
+Stop a A / cambio de velocidad, desactiva rango y busca fuera de él. Mute de guitarra
+conserva acompañamiento; ambas pistas silenciadas dan PCM cero; Solo devuelve señal
+y al salir recupera los silencios previos. También se mantienen cursor, volumen,
+panel, importación, errores y ciclos de liberación. Usar recursos estables: no
+recompilar dist simultáneamente a la carga del runner.
+
+En Standalone comprobar escucha a 50/100/150 %, misma afinación, límites y saltos
+de loop, pista guitarra silenciada con acompañamiento, y restitución de Mute al
+salir de Solo. La continuidad de guitarra real NAM+IR+FX y la medición de CPU/latencia
+siguen requiriendo interfaz/hardware. La duración/PCM de WebKit no mide afinación
+física ni certifica fidelidad de todos los instrumentos o técnicas GP.

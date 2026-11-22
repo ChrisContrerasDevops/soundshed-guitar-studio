@@ -234,3 +234,34 @@ con captura, cancelación, separador accesible por teclado y límites 320 px Sco
 panel principal con CSS sin destruirlo; Restore recupera el ancho previo. La
 `ResizeObserver` interna de alphaTab (`HtmlElementContainer` de la versión instalada)
 recalcula el render manteniendo API, zoom, archivo y transporte.
+
+
+### Herramientas de práctica MIDI (2026-11-21)
+
+`scorePractice.ts` conserva velocidad, rango y mezcla por canción, separado del
+volumen general persistido. `practiceControls.ts` presenta controles accesibles
+sin reconstruir la lista de pistas en cada evento de posición; los nombres usan
+textContent. El controller se crea en scoreLoaded y se libera al cerrar/reemplazar;
+se conserva al cambiar de modo o reintentar audio.
+
+APIs verificadas en tipos/fuentes instalados alphaTab 1.9.0: playbackSpeed (factor),
+playbackRange (ticks), isLooping, changeTrackMute/changeTrackSolo y
+highlightPlaybackRange/clearPlaybackRangeHighlight. El cambio de tempo modifica
+el secuenciador MIDI, sin transponer notas ni remuestrear salida de guitarra.
+AlphaSynth informa tiempo/duración en milisegundos escalados por velocidad y el
+cursor usa su mismo tick. Stop con rango activo vuelve a A; se conserva la posición
+notificada por el player, sin forzar un cero ajeno al rango.
+
+El rango se obtiene de tickCache.masterBars (orden real con repeticiones): primera
+aparición de A hasta fin exclusivo de la primera B posterior. El resaltado usa
+endTick-1 para evitar pintar el compás siguiente. Asignar playbackRange busca A:
+por ello apply se usa al preparar/recrear player; postRenderFinished solo refresca
+marcas, sin reenviar rango ni cambiar tiempo. Desactivar usa rango null, conservando
+A/B; Clear descarta ambos. En referencia se limpian rango/marcas sin enviar tempo
+ni mezcla al handler externo.
+
+La unidad mínima de mezcla alphaTab es un canal MIDI. Se agrupan pistas con canales
+compartidos y se indica la limitación. Solo exclusivo omite temporalmente los Mute
+manuales y los restaura al salir; la selección para leer no altera esa mezcla.
+Los flags originales del documento se respetan (múltiples Solo se normalizan al
+primero). Sin cambios C++, bridge, DSP, backing tracks o dependencias.

@@ -18,6 +18,7 @@
 import type { AlphaTabApi, model, synth } from "@coderline/alphatab";
 import type { PracticeToolTabSyncPoint } from "../types.js";
 import { type AlphaTabNamespace, alphaTabVendorUrl, loadAlphaTab } from "./alphaTabLoader.js";
+import { ScorePractice } from "./scorePractice.js";
 import { ScorePlayer, type ScorePlayerState } from "./scorePlayer.js";
 import type { ReferenceSource } from "./reference.js";
 import { type BarSlot, buildPlaybackOrder, slotForBarNearTick } from "./syncPoints.js";
@@ -62,6 +63,7 @@ export type PlaybackMode = "score" | "reference";
 let playbackMode: PlaybackMode = "score";
 let modeChosen = false;
 let scorePlayer: ScorePlayer | null = null;
+let scorePractice: ScorePractice | null = null;
 
 function staveProfile(at: AlphaTabNamespace, choice: StaveChoice): number {
   return choice === "scoretab" ? at.StaveProfile.ScoreTab : choice === "score" ? at.StaveProfile.Score : at.StaveProfile.Tab;
@@ -258,6 +260,8 @@ async function ensureApi(generation: number): Promise<AlphaTabApi | null> {
     if (pendingTrackIndex >= score.tracks.length && score.tracks[0]) {
       created.renderTracks([score.tracks[0]]);
     }
+    scorePractice?.dispose();
+    scorePractice = new ScorePractice(created, () => callbacks?.onPlaybackChanged?.());
     callbacks?.onScoreLoaded(score.tracks.map((track) => track.name || `Track ${track.index + 1}`), score.title);
   });
   created.midiLoaded.on(() => {
@@ -278,6 +282,7 @@ async function ensureApi(generation: number): Promise<AlphaTabApi | null> {
       return;
     }
     drawMarkers();
+    scorePractice?.refreshHighlight();
     scrollToBar();
     callbacks?.onRendered();
   });
@@ -293,6 +298,7 @@ async function ensureApi(generation: number): Promise<AlphaTabApi | null> {
     if (api !== created) {
       return;
     }
+    scorePractice?.apply(playbackMode === "score");
     const output = externalOutput();
     if (output) {
       output.handler = mediaHandler;
@@ -353,6 +359,8 @@ export async function openScore(bytes: Uint8Array, trackIndex: number): Promise<
 }
 
 export function closeScore(): void {
+  scorePractice?.dispose();
+  scorePractice = null;
   ++loadGeneration;
   gestureUntil = 0;
   scorePlayer?.dispose();
@@ -525,6 +533,7 @@ export function setPlaybackMode(mode: PlaybackMode, chosen = true): void {
       onReferenceChange();
     }
   }
+  scorePractice?.apply(mode === "score");
   drawMarkers();
   callbacks?.onPlaybackChanged?.();
 }
@@ -548,3 +557,5 @@ export function retryScoreAudio(): void {
 
 /** Applies persisted MIDI gain only to the owned synthesizer, never external media. */
 export function refreshScoreVolume(): void { scorePlayer?.applyVolume(); }
+
+export function getScorePractice(): ScorePractice | null { return scorePractice; }

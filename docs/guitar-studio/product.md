@@ -90,8 +90,9 @@ disponible se documenta el fallback integrado de alphaTab, sin añadir otro moto
 El sonido del visor sale por la salida predeterminada del Mac; la guitarra conserva
 el dispositivo elegido en SoundShed. No hay mezcla de AlphaSynth en el DSP JUCE.
 
-No se añade sincronización nueva de vídeo/backing tracks, tempo ajustable, bucles,
-edición ni exportación. La reproducción simultánea con guitarra requiere la
+El primer incremento no añadió tempo/bucles; el encargo de herramientas de práctica
+descrito abajo autoriza esas dos capacidades. Siguen fuera la sincronización nueva
+de vídeo/backing tracks, edición y exportación. La reproducción simultánea con guitarra requiere la
 comprobación manual pendiente; los tests de señal offline no la sustituyen.
 
 
@@ -111,3 +112,35 @@ Restore recupera la distribución/ancho anterior. Controles y zoom siguen accesi
 La disposición estrecha mantiene apilado responsive sin arrastre horizontal.
 alphaTab debe recalcular el render al cambiar el ancho; no se crea otra instancia
 ni se reinicia el transporte al redimensionar. No se añaden loops ni edición.
+
+
+### Herramientas de práctica — incremento del 2026-11-21
+
+En modo Guitar Pro: velocidad 50–150 % en pasos de 5, inicial 100 %, con Reset.
+AlphaSynth cambia el tempo MIDI sin remuestrear notas; audio, cursor y posición
+usan su mismo reloj. No se controla la velocidad del backing/vídeo.
+
+Loop A–B selecciona compases inclusivos, valida 1 <= A <= B <= total y usa un
+intervalo de ticks de la secuencia MIDI. En archivos con repeticiones se elige
+la primera aparición de A y el primer B a partir de ella: un único intervalo
+continuo, sin concatenar todas las apariciones. Activar repite, desactivar libera
+el rango de reproducción manteniendo A/B; Clear elimina selección y marcas.
+Pausa/velocidad no borran loop. Stop vuelve a A y conserva selección; el siguiente Play parte
+del rango activo. Se muestran marcas de selección de alphaTab cuando hay beats.
+
+Los controles nuevos se agrupan en un desplegable Practice tools inicialmente
+cerrado para conservar espacio en la vista estrecha.
+
+Lista compacta de pistas: nombre o Track N, Mute individual y Solo exclusivo.
+Solo temporal mantiene los Mute manuales para restaurarlos al desactivarse;
+cambiar Solo mueve la exclusividad. Pista visual y mezcla son independientes.
+Con Solo activo se escucha la pista elegida aunque tuviera Mute previo; al salir
+se restaura ese estado. Canales MIDI compartidos por pistas pueden limitar el
+silencio independiente en alphaTab; no se reescribe MIDI ni se crea otro motor.
+Volumen/Mute general conserva sus preferencias y domina la salida de la mezcla.
+
+Velocidad/loop/mezcla son de sesión por canción; cambiar documento los reinicia,
+reintentar audio/cambiar modo los conserva para la misma canción, sin autoplay.
+En Follow reference se ocultan los controles nuevos y se conserva su transporte.
+No se implementa grabación, edición o sincronización nueva. Se mantienen pendientes
+la continuidad de guitarra y la matriz manual previa.

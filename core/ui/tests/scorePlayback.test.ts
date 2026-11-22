@@ -38,6 +38,14 @@ afterEach(() => { player?.dispose(); vi.useRealTimers(); vi.unstubAllGlobals(); 
 const mount = () => { player = new ScorePlayer(api as unknown as AlphaTabApi, changed, 1); return player; };
 
 describe("score synthesis lifecycle", () => {
+  it("uses the player stop position when an active loop returns to A", () => {
+    mount(); api.ready(); player.play();
+    api.stop.mockImplementation(() => {
+      api.timePosition = 2400; api.position(2400, true);
+      api.playerStateChanged.emit({ state: 0, stopped: true });
+    });
+    player.stop(); expect(player.getState()).toMatchObject({ playing: false, position: 2400 });
+  });
   it("uses moderate gain, mutes without stopping transport and restores selected gain", () => {
     mount(); api.ready(); expect(api.masterVolume).toBe(0.4);
     player.play(); api.position(1000);

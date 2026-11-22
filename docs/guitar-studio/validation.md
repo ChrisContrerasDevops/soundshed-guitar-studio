@@ -1,6 +1,63 @@
 # Validación de Guitar Studio
 
 
+## Herramientas de práctica — 2026-11-21
+
+Entrada `cb8571a4a6f436171d77cfff856fd39019fd53d1`, árbol limpio (incremento anterior
+incorporado por el usuario). Especificación y GP-PRACTICE-01…05 antes del código.
+Evidencia en `.cache/score-practice-2026-11-21/`; sin commits/push ni cambios globales.
+
+| Validación | Resultado |
+| --- | --- |
+| UI completa | **178 archivos / 1.497 pruebas aprobados**, frente a 177/1.488; tipos, lint y checks incluidos (`ui-verify-final2.log`) |
+| Controller de práctica | Ocho tests nuevos: velocidad, rangos/repeticiones/límites, Solo, canales compartidos y ciclo de vida; test adicional Stop a A |
+| Regresión selectiva core Debug | **2/3**: PracticeTabMessagesTests y PracticeToolCrossfadeTests pasan; mismo StartupPresetDeferralTests heredado (`ctest-targeted.log`) |
+| Standalone Release arm64 | **Build aprobado** (`standalone-build-final.log`), assets coinciden (`bundle-check.json`), aplicación abierta mediante NSWorkspace (PID inicial 82289) |
+| WebKit final estrecho | **Aprobado** a 800 px (`wk-800-layout/wk-report.json`): velocidad, dos vueltas, Stop a A, Mute/Solo y layout sin solapamiento |
+| Rango visual | **Aprobado**: geometría y fondo de selección visibles (`wk-final/wk-report.json`), dos vueltas reales y ciclo de vida completo |
+| WebKit ciclo de vida | **Aprobado** a 1200 px (`wk-1200-lifecycle/wk-report.json`): modo/reintento conserva estado y nueva canción lo reinicia |
+| Cambios nativos/DSP | Ninguno; CTest usa el binario Debug anterior, sin fuentes nuevas. No se repitió suite core completa ni A/B offline |
+
+Se verificaron fuentes/tipos alphaTab **1.9.0 instalado**. La velocidad cambia el
+secuenciador MIDI, sin tocar pitch/transpose, muestras del SoundFont ni DSP JUCE.
+La posición y duración son las notificadas por AlphaSynth y escalan con el tempo.
+La revisión de afinación audible sigue separada de la medición de duración/PCM.
+
+WKWebView ancho inicial (`wk-1200/`) aprobó los controles reales, duración de
+57.600 ms a 50 %, cambio a 150 % en marcha, dos vueltas de A=2/B=2, desactivar rango
+y seek fuera de él. Mute de guitarra deja señal de bajo; silenciar ambas da PCM
+cero; Solo temporal vuelve a producir señal y salir restaura los silencios. Se
+mantienen los casos de volumen general, cursor, distribución, formatos GP3–8,
+20 ciclos, error SoundFont y liberación de workers/contextos. No hubo órdenes al
+backing track ni cambios de presets/parámetros en el bridge simulado.
+
+La revisión identificó Stop a A como posición válida del loop: se eliminó el cero
+forzado del supervisor. También se limpia el mensaje de loop al cambiar canción.
+La vista estrecha encontró render diferido sin SVG cuando el viewport quedaba fuera
+de pantalla (`wk-800/`, `wk-800-final/`, `wk-800-compact/` preservan los fallos).
+Se agruparon las herramientas en un desplegable inicialmente cerrado y el runner
+mantiene visible el viewport mientras espera el SVG, como exige el lazy rendering
+de alphaTab. No se desactivó el renderer lazy ni se introdujo otro motor.
+
+El build utilizó el mismo target/toolchain/configuración arm64 y el empaquetado
+POST_BUILD heredados. Tras añadir el color del resaltado A–B se copió únicamente
+la hoja CSS final al bundle con `cmake -E copy_if_different`; la comparación confirma
+que coincide. El proceso Standalone se abrió antes de ese último ajuste de estilo;
+el color final se carga al volver a abrir la aplicación. La vista maximizada conserva al menos 180 px para la partitura y evita
+comprimir las filas de herramientas; la hoja declara el color de at-selection,
+porque alphaTab aporta su geometría pero no el color de la selección.
+
+La prueba ampliada de modo (`wk-1200-final/`) esperaba solo posición positiva:
+con A>1 esa posición ya existe antes del Play; falló una aserción prematura. El
+runner ahora espera también Playing, y la repetición de ciclo de vida pasó.
+La revisión manual de herramientas/afinación se solicitó tras abrir Standalone;
+no se asume respuesta ni escucha nueva por el éxito del host aislado. Las comprobaciones del host aislado no incluyen la guitarra DSP ni
+certifican instrumentos/técnicas fuera del corpus. Se mantienen pendientes escucha
+50/100/150 con afinación, guitarra real NAM+IR+FX simultánea, CPU/latencia/memoria,
+archivos grandes, matriz manual previa y persistencia real de volumen tras reinicio.
+La licencia/procedencia SONiVOX previa no cambia; revisión antes de distribución.
+
+
 ## Usabilidad Score & Tab — 2026-11-21
 
 HEAD inicial `530677ba635fb7d0ada7d5d7d92a8305a718269b`, árbol limpio: el usuario

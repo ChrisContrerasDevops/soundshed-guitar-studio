@@ -52,7 +52,8 @@ try {
     assert(request.type === "browsePracticeToolTab", "Open must use the native bridge");
     const bytes = new Uint8Array(await (await fetch(`/tests/fixtures/guitar-studio/${name}`)).arrayBuffer());
     session.onTabFileLoaded({ id: name, fileName: name, data: btoa(String.fromCharCode(...bytes)), requestId: request.requestId });
-    await until(() => surface.querySelector("svg") && view.hasScore(), `No SVG for ${name}: ${session.getTabError()}`);
+    byId("viewport").scrollIntoView({ block: "nearest" });
+    await until(() => { if (!surface.querySelector("svg")) byId("viewport").scrollIntoView({ block: "nearest" }); return surface.querySelector("svg") && view.hasScore(); }, `No SVG for ${name}: ${session.getTabError()}`);
     await pause(200);
     assert(!session.getTabError(), session.getTabError());
     results.push({ file: name, ...view.getScoreViewState(), svg: surface.querySelectorAll("svg").length });
@@ -107,6 +108,7 @@ try {
   document.getElementById('score-dock-maximize').click();
   await pause(1500);
   assert(surface.querySelector('svg') && byId('viewport').clientHeight >= 180, 'Maximized score viewport');
+  assert(byId('stage').getBoundingClientRect().bottom <= byId('hint').getBoundingClientRect().top + 2, 'Score stage must not overlap hint');
   const remoteResources = performance.getEntriesByType("resource").filter((entry) => /^https?:/.test(entry.name)).map((entry) => entry.name);
   assert(remoteResources.length === 0, "Local score viewing must not fetch remote resources");
   assert(document.documentElement.scrollWidth <= innerWidth, "Dock must fit the window width");

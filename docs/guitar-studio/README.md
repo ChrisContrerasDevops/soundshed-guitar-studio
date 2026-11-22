@@ -7,7 +7,8 @@ derivado; la referencia técnica upstream se conserva en el resto de `docs/`.
 **Estado al 2026-11-21:** Fase 2 implementa reproducción Guitar Pro con AlphaSynth
 1.9.0 y SoundFont local: Play/Pause/Stop, posición y cursor sobre el visor de Fase 1.
 El incremento de usabilidad añade volumen/Mute persistente y panel con separador
-y Maximize/Restore; build arm64 y 1.488 pruebas UI aprobados.
+y Maximize/Restore. Las herramientas de práctica añaden velocidad, A–B y Mute/Solo
+MIDI por pista; 1.497 pruebas UI aprobados. Ver validación del incremento actual.
 Build arm64 y pruebas WebKit completados; el usuario confirmó sonido, controles y
 cursor en SoundShed. La continuidad de guitarra con hardware y pendientes manuales
 de Fase 1 mantienen la aceptación parcial. Resultados en [validación](validation.md).

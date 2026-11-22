@@ -100,3 +100,22 @@ GP-UX-01/03/04 tienen evidencia en WKWebView real; GP-UX-02 verifica app setting
 recreación en tests, con reinicio completo manual pendiente; GP-UX-05 conserva el
 fallo heredado y la continuidad con guitarra pendiente. La prueba del host aislado
 no cierra criterios de hardware. Evidencia en [validación](validation.md).
+
+
+### Herramientas de práctica — especificación previa
+
+| ID | Criterio |
+| --- | --- |
+| GP-PRACTICE-01 | Velocidad 50–150 por pasos de 5 y Reset 100; modificación en marcha conserva notas/afinación y cursor/tiempo del player |
+| GP-PRACTICE-02 | Loop A/B inclusivo, validado y visible cuando hay beats; repite el intervalo MIDI, sobrevive Pause/velocidad; desactivar permite canción completa y Clear borra selección |
+| GP-PRACTICE-03 | Mute por pista y Solo exclusivo restauran mezcla manual, independientes de selección visual y volumen/Mute general |
+| GP-PRACTICE-04 | Cambio de canción reinicia estado, reintento/cambio de modo lo conserva; nombres vacíos y errores no rompen controles; nuevo transporte solo AlphaSynth |
+| GP-PRACTICE-05 | Build arm64, suites UI, prueba de loop/tempo/mezcla y regresiones de visor/layout/volumen; limitaciones y hardware pendientes registrados |
+
+
+Estado de herramientas: implementación y tests aprobados; GP-PRACTICE-01/02/03 se
+ejercitan en WKWebView real con duración escalada, vueltas de loop y PCM/Mute/Solo.
+GP-PRACTICE-04 incluye tests de ciclo de vida y regresiones de carga. La revisión de
+afinación por escucha y continuidad con guitarra real permanecen manuales; el
+control de velocidad usa el secuenciador MIDI sin alterar transposición. Los detalles
+de build, resultados y límites están en [validación](validation.md).

@@ -37,7 +37,7 @@ export class ScorePlayer {
       api.playerStateChanged.on((event) => {
         if (this.disposed) return;
         this.state.playing = event.state === this.playingState;
-        if (event.stopped) this.state.position = 0;
+        if (event.stopped) this.state.position = api.timePosition;
         if (!this.state.playing) this.clearWatch();
         else if (this.watch === null) this.watchProgress();
         this.changed();
@@ -108,9 +108,8 @@ export class ScorePlayer {
 
   stop(): void {
     this.clearWatch();
+    // AlphaSynth returns to A when a playback range is active; position events own the clock.
     this.api.stop();
-    this.state.position = 0;
-    this.changed();
   }
 
   seek(position: number): void {

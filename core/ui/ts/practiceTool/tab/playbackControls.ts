@@ -1,3 +1,4 @@
+import { bindPracticeControls, renderPracticeControls } from "./practiceControls.js";
 import { getScorePlaybackState, pauseScore, playScore, retryScoreAudio, refreshScoreVolume, seekScore, setPlaybackMode, stopScore } from "./tabView.js";
 
 import { getScoreVolume, storeScoreVolume, storeScoreMuted } from "./scoreVolume.js";
@@ -9,6 +10,7 @@ function time(ms: number): string {
 }
 
 export function renderPlaybackControls(): void {
+  renderPracticeControls();
   refreshScoreVolume();
   const { volume, muted } = getScoreVolume();
   const volumeSlider = element<HTMLInputElement>("volume");
@@ -54,6 +56,7 @@ export function renderPlaybackControls(): void {
 }
 
 export function bindPlaybackControls(modeChanged: () => void): void {
+  bindPracticeControls();
   element<HTMLInputElement>("volume")?.addEventListener("input", (event) => {
     storeScoreVolume((event.target as HTMLInputElement).valueAsNumber);
     renderPlaybackControls();
