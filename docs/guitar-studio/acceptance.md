@@ -119,3 +119,27 @@ GP-PRACTICE-04 incluye tests de ciclo de vida y regresiones de carga. La revisi�
 afinación por escucha y continuidad con guitarra real permanecen manuales; el
 control de velocidad usa el secuenciador MIDI sin alterar transposición. Los detalles
 de build, resultados y límites están en [validación](validation.md).
+
+
+### Ajuste visual de referencia
+
+GP-LAYOUT-01: panel inferior a todo ancho, separador horizontal accesible, altura de
+sesión y Restore conservados; GP-LAYOUT-02: práctica desplegada, tema existente,
+papel legible sin solapar filas; GP-LAYOUT-03: zoom/cursor/audio y controles de
+práctica siguen operativos en tamaños ancho/estrecho y modo maximizado.
+
+
+GP-LAYOUT: distribución inferior/ampliada implementada, tests de altura y runner
+WebKit con navegación/audio aprobados; evidencia y límites en validación. Los
+criterios de hardware/manuales anteriores permanecen abiertos.
+
+
+GP-DESIGN-01: transformación visible de transporte, tarjetas de práctica y pistas;
+botones Mute/Solo con tema y estados accesibles. GP-DESIGN-02: controles/IDs conservados,
+sin desbordamiento horizontal a 800/1200 px y sin pérdida de funciones de audio/visor.
+GP-DESIGN-03: comparar captura final con estado anterior, build/UI y regresión WebKit.
+
+
+GP-DESIGN-01/02: presentación renovada y regresión UI/WebKit aprobadas. La inspección
+usa ahora el mockup correcto aportado tras la aclaración del usuario. Los criterios
+de hardware previos se conservan; ningún cambio de DSP se deriva del rediseño.

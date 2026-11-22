@@ -71,10 +71,11 @@ final class Smoke: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNa
                 print("Native click \(id): DOM=\(coordinates), window=\(point), web=\(self.web.frame), key=\(self.window.isKeyWindow)")
                 fflush(stdout)
                 let delta = body["dragDelta"] as? Double
-                let kinds: [NSEvent.EventType] = delta == nil ? [.leftMouseDown, .leftMouseUp] : [.leftMouseDown, .leftMouseDragged, .leftMouseUp]
+                let deltaY = body["dragDeltaY"] as? Double
+                let kinds: [NSEvent.EventType] = delta == nil && deltaY == nil ? [.leftMouseDown, .leftMouseUp] : [.leftMouseDown, .leftMouseDragged, .leftMouseUp]
                 for (index, kind) in kinds.enumerated() {
                     DispatchQueue.main.asyncAfter(deadline: .now() + Double(index + 1) * 0.1) {
-                    if let event = NSEvent.mouseEvent(with: kind, location: NSPoint(x: point.x + (kind == .leftMouseDown ? 0 : delta ?? 0), y: point.y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: self.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { self.window.sendEvent(event) }
+                    if let event = NSEvent.mouseEvent(with: kind, location: NSPoint(x: point.x + (kind == .leftMouseDown ? 0 : delta ?? 0), y: point.y - (kind == .leftMouseDown ? 0 : deltaY ?? 0)), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: self.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { self.window.sendEvent(event) }
                     }
                 }
             }

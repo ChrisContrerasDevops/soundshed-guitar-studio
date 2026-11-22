@@ -14,7 +14,10 @@ export function renderPlaybackControls(): void {
   refreshScoreVolume();
   const { volume, muted } = getScoreVolume();
   const volumeSlider = element<HTMLInputElement>("volume");
-  if (volumeSlider) volumeSlider.value = String(volume);
+  if (volumeSlider) {
+    volumeSlider.value = String(volume);
+    volumeSlider.style.setProperty("--score-fill", `${volume}%`);
+  }
   const volumeLabel = element("volume-value");
   if (volumeLabel) volumeLabel.textContent = `${volume}%`;
   const mute = element<HTMLButtonElement>("mute");
@@ -28,6 +31,8 @@ export function renderPlaybackControls(): void {
   const panel = element("playback");
   if (!panel) return;
   panel.hidden = !state.loaded;
+  const progress = element("position")?.parentElement;
+  if (progress) progress.hidden = !state.loaded || state.mode !== "score";
   const mode = element<HTMLSelectElement>("playback-mode");
   if (mode) mode.value = state.mode;
   const transport = element("score-transport");
@@ -41,6 +46,7 @@ export function renderPlaybackControls(): void {
     seek.disabled = !state.ready;
     seek.max = String(Math.max(0, state.duration));
     if (!seek.dataset.scrubbing) seek.value = String(state.position);
+    seek.style.setProperty("--score-fill", `${state.duration > 0 ? Number(seek.value) / state.duration * 100 : 0}%`);
     seek.setAttribute("aria-valuetext", `${time(Number(seek.value))} / ${time(state.duration)}`);
   }
   const clock = element("time");

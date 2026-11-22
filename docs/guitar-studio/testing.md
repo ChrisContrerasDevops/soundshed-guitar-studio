@@ -228,3 +228,23 @@ de loop, pista guitarra silenciada con acompañamiento, y restitución de Mute a
 salir de Solo. La continuidad de guitarra real NAM+IR+FX y la medición de CPU/latencia
 siguen requiriendo interfaz/hardware. La duración/PCM de WebKit no mide afinación
 física ni certifica fidelidad de todos los instrumentos o técnicas GP.
+
+
+## Distribución inferior de referencia
+
+Los tests dockLayout se adaptan a altura: arrastre Y, límites 220/160, teclas
+Up/Down/Home/End, cancelación y restauración de la preferencia tras cambio de
+altura de ventana. El runner AppKit admite dragDeltaY y comprueba panel a todo
+ancho, arrastre vertical, Maximize/Restore y ausencia de solapamiento de filas,
+además del conjunto de regresión musical previo. Capturas con tema oscuro para
+comparar disposición con la imagen, usando el fixture original autorizado.
+No copiar canciones, presets, valores o preferencias privadas de la captura.
+
+
+## Rediseño de controles de referencia correcta
+
+Comparar capturas del host WebKit con el mockup correcto: barra unificada con Play
+naranja, tarjetas paralelas Practice Tools/Track Mixer y filas MIDI temáticas. El
+runner conserva el corpus y el recorrido de regresión de audio/visor; probar también
+800 px para la disposición apilada. La inspección visual acompaña a los checks de
+IDs, DOM, tipos/lint y tests; no basta con verificar el cambio de distribución.

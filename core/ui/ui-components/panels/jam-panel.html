@@ -275,72 +275,72 @@
                        practiceTool/tab/. The whole section is a drop target for a
                        score file. alphaTab's own attribution must stay visible. -->
                   <div class="settings-section practice-tool-tab-section" id="practice-tool-tab-section">
-                    <div class="practice-tool-tab-toolbar">
-                      <button id="practice-tool-tab-open" type="button" class="secondary" title="Open a local Guitar Pro, MusicXML, Capella or alphaTex file">Open Guitar Pro…</button>
-                      <select id="practice-tool-tab-track" class="practice-tool-tab-select" aria-label="Track shown" hidden></select>
-                      <select id="practice-tool-tab-staves" class="practice-tool-tab-select" aria-label="Notation shown" hidden>
-                        <option value="tab">Tab</option>
-                        <option value="scoretab">Notation + Tab</option>
-                        <option value="score">Notation</option>
-                      </select>
-                      <span class="practice-tool-tab-divider" aria-hidden="true"></span>
-                      <label id="practice-tool-tab-reference-label" class="practice-tool-tab-label" for="practice-tool-tab-reference">Sync to</label>
-                      <select id="practice-tool-tab-reference" class="practice-tool-tab-select">
-                        <option value="track">Backing track</option>
-                        <option value="youtube">YouTube video</option>
-                      </select>
-                      <input type="text" id="practice-tool-tab-youtube-url" class="practice-tool-tab-youtube-url" placeholder="Paste a YouTube link" aria-label="YouTube link" inputmode="url" spellcheck="false" hidden />
-                      <button id="practice-tool-tab-youtube-load" type="button" class="secondary" hidden>Load Video</button>
-                      <span class="practice-tool-tab-spacer"></span>
-                      <button id="practice-tool-tab-sync-toggle" type="button" class="secondary" aria-pressed="false" title="Mark where bars start in the reference" disabled>Edit Sync</button>
-                      <button id="practice-tool-tab-close" type="button" class="practice-tool-icon-btn practice-tool-tab-close" title="Close the tab" aria-label="Close the tab" hidden>✕</button>
+                    <div class="score-commandbar">
+                      <div class="score-file-controls">
+                        <button id="practice-tool-tab-open" type="button" class="score-open" title="Open a local Guitar Pro, MusicXML, Capella or alphaTex file"><span aria-hidden="true">▱</span> Open Guitar Pro</button>
+                        <label class="score-control-group">Track
+                          <select id="practice-tool-tab-track" class="practice-tool-tab-select" aria-label="Track shown" hidden></select>
+                        </label>
+                        <label class="score-control-group">Notation
+                          <select id="practice-tool-tab-staves" class="practice-tool-tab-select" aria-label="Notation shown" hidden>
+                            <option value="tab">Tab</option><option value="scoretab">Notation + Tab</option><option value="score">Notation</option>
+                          </select>
+                        </label>
+                      </div>
+                      <div id="practice-tool-tab-playback" class="score-playback" aria-label="Guitar Pro playback" hidden>
+                        <div id="practice-tool-tab-score-transport" class="score-transport">
+                          <div class="score-transport-buttons">
+                            <button id="practice-tool-tab-play" class="score-play" type="button" aria-label="Play Guitar Pro" title="Play Guitar Pro" disabled>▶</button>
+                            <button id="practice-tool-tab-pause" type="button" aria-label="Pause Guitar Pro" title="Pause" disabled>Ⅱ</button>
+                            <button id="practice-tool-tab-stop" type="button" aria-label="Stop Guitar Pro" title="Stop" disabled>■</button>
+                          </div>
+                          <span id="practice-tool-tab-time" class="score-clock">0:00 / 0:00</span>
+                          <div class="score-control-group score-volume">
+                            <label for="practice-tool-tab-volume">MIDI Volume</label>
+                            <input id="practice-tool-tab-volume" type="range" min="0" max="100" step="1" value="40" aria-label="Guitar Pro MIDI volume" />
+                            <span id="practice-tool-tab-volume-value">40%</span>
+                            <button id="practice-tool-tab-mute" type="button" aria-pressed="false">Mute</button>
+                          </div>
+                        </div>
+                        <button id="practice-tool-tab-audio-retry" type="button" hidden>Retry audio</button>
+                      </div>
+                      <button id="practice-tool-tab-close" type="button" class="score-close" title="Close score" aria-label="Close the tab" hidden>×</button>
                     </div>
-                    <div class="practice-tool-tab-toolbar" id="practice-tool-tab-playback" aria-label="Guitar Pro playback" hidden>
-                      <label for="practice-tool-tab-playback-mode" class="practice-tool-tab-label">Playback</label>
-                      <select id="practice-tool-tab-playback-mode" class="practice-tool-tab-select">
-                        <option value="score">Guitar Pro</option><option value="reference">Follow reference</option>
-                      </select>
-                      <div id="practice-tool-tab-score-transport" class="practice-tool-tab-toolbar">
-                        <button id="practice-tool-tab-play" type="button" aria-label="Play Guitar Pro" disabled>Play</button>
-                        <button id="practice-tool-tab-pause" type="button" aria-label="Pause Guitar Pro" disabled>Pause</button>
-                        <button id="practice-tool-tab-stop" type="button" aria-label="Stop Guitar Pro" disabled>Stop</button>
-                        <label for="practice-tool-tab-volume" class="practice-tool-tab-label">MIDI</label>
-                        <input id="practice-tool-tab-volume" type="range" min="0" max="100" step="1" value="40" aria-label="Guitar Pro MIDI volume" style="width: 90px" />
-                        <span id="practice-tool-tab-volume-value" class="practice-tool-tab-label">40%</span>
-                        <button id="practice-tool-tab-mute" type="button" aria-pressed="false">Mute</button>
-                        <input id="practice-tool-tab-position" type="range" min="0" max="0" step="100" value="0" aria-label="Guitar Pro playback position" disabled />
-                        <span id="practice-tool-tab-time" class="practice-tool-tab-label">0:00 / 0:00</span>
-                      </div>
-                      <span id="practice-tool-tab-audio-status" class="practice-tool-tab-label" role="status"></span>
-                      <button id="practice-tool-tab-audio-retry" type="button" hidden>Retry audio</button>
+                    <div class="score-progress-row">
+                      <input id="practice-tool-tab-position" type="range" min="0" max="0" step="100" value="0" aria-label="Guitar Pro playback position" disabled />
+                      <span id="practice-tool-tab-audio-status" class="score-audio-status" role="status"></span>
                     </div>
-                    <details id="practice-tool-tab-practice-options" hidden>
-                      <summary>Practice tools — speed, A–B, MIDI tracks</summary>
-                    <fieldset id="practice-tool-tab-practice" class="score-practice" hidden disabled>
-                      <legend>Guitar Pro practice</legend>
-                      <div class="practice-tool-tab-toolbar">
-                        <label for="practice-tool-tab-speed">Speed</label>
-                        <input id="practice-tool-tab-speed" type="range" min="50" max="150" step="5" value="100" aria-label="Guitar Pro speed" />
-                        <output id="practice-tool-tab-speed-value" for="practice-tool-tab-speed">100%</output>
-                        <button id="practice-tool-tab-speed-reset" type="button">Reset 100%</button>
-                      </div>
-                      <div class="practice-tool-tab-toolbar">
-                        <label for="practice-tool-tab-loop-start">A bar</label>
-                        <input id="practice-tool-tab-loop-start" type="number" min="1" step="1" aria-label="Loop start bar" />
-                        <label for="practice-tool-tab-loop-end">B bar</label>
-                        <input id="practice-tool-tab-loop-end" type="number" min="1" step="1" aria-label="Loop end bar inclusive" />
-                        <button id="practice-tool-tab-loop-apply" type="button">Set A–B</button>
-                        <button id="practice-tool-tab-loop-enabled" type="button" aria-pressed="false">Enable loop</button>
-                        <button id="practice-tool-tab-loop-clear" type="button">Clear</button>
-                        <span id="practice-tool-tab-loop-status" role="status"></span>
-                      </div>
-                      <details open>
-                        <summary>MIDI tracks — accompaniment</summary>
-                        <div id="practice-tool-tab-midi-tracks" class="score-midi-tracks"></div>
-                      </details>
-                    </fieldset>
+                    <details id="practice-tool-tab-practice-options" class="score-workspace" open hidden>
+                      <summary>Practice workspace</summary>
+                      <fieldset id="practice-tool-tab-practice" class="score-practice" hidden disabled>
+                        <legend class="score-visually-hidden">Guitar Pro practice</legend>
+                        <section class="score-practice-card" aria-label="Practice Tools">
+                          <h3><span aria-hidden="true">◉</span> Practice Tools</h3>
+                          <div class="score-speed-row">
+                            <label for="practice-tool-tab-speed">Speed</label>
+                            <input id="practice-tool-tab-speed" type="range" min="50" max="150" step="5" value="100" aria-label="Guitar Pro speed" />
+                            <output id="practice-tool-tab-speed-value" for="practice-tool-tab-speed">100%</output>
+                            <button id="practice-tool-tab-speed-reset" type="button">Reset 100%</button>
+                          </div>
+                          <div class="score-loop-row">
+                            <strong>Loop A–B</strong>
+                            <label>A bar <input id="practice-tool-tab-loop-start" type="number" min="1" step="1" aria-label="Loop start bar" /></label>
+                            <label>B bar <input id="practice-tool-tab-loop-end" type="number" min="1" step="1" aria-label="Loop end bar inclusive" /></label>
+                            <button id="practice-tool-tab-loop-apply" class="score-loop-set" type="button">⇄ Set A–B</button>
+                            <button id="practice-tool-tab-loop-clear" type="button">× Clear</button>
+                          </div>
+                          <div class="score-loop-feedback">
+                            <button id="practice-tool-tab-loop-enabled" type="button" aria-pressed="false">Enable loop</button>
+                            <span id="practice-tool-tab-loop-status" role="status"></span>
+                          </div>
+                        </section>
+                        <section class="score-mixer-card" aria-label="Track Mixer">
+                          <h3><span aria-hidden="true">☷</span> Track Mixer</h3>
+                          <div id="practice-tool-tab-midi-tracks" class="score-midi-tracks"></div>
+                        </section>
+                      </fieldset>
                     </details>
-                    <div id="practice-tool-tab-audio-hint" class="settings-hint" hidden>Score audio uses the Mac’s default output. The track selector changes notation; MIDI tracks controls change accompaniment.</div>
+                    <div class="score-viewbar">
                     <div class="practice-tool-tab-toolbar" id="practice-tool-tab-reading" aria-label="Score navigation" hidden>
                       <button id="practice-tool-tab-previous" type="button" aria-label="Previous bar">←</button>
                       <label for="practice-tool-tab-bar" class="practice-tool-tab-label">Bar</label>
@@ -352,6 +352,23 @@
                         <option value="50">50%</option><option value="75">75%</option><option value="90" selected>90%</option>
                         <option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option>
                       </select>
+                    </div>
+                      <details class="score-reference-options">
+                        <summary>Playback source</summary>
+                        <div class="practice-tool-tab-toolbar">
+                          <label for="practice-tool-tab-playback-mode">Source</label>
+                          <select id="practice-tool-tab-playback-mode" class="practice-tool-tab-select"><option value="score">Guitar Pro</option><option value="reference">Follow reference</option></select>
+                      <label id="practice-tool-tab-reference-label" class="practice-tool-tab-label" for="practice-tool-tab-reference">Sync to</label>
+                      <select id="practice-tool-tab-reference" class="practice-tool-tab-select">
+                        <option value="track">Backing track</option>
+                        <option value="youtube">YouTube video</option>
+                      </select>
+                      <input type="text" id="practice-tool-tab-youtube-url" class="practice-tool-tab-youtube-url" placeholder="Paste a YouTube link" aria-label="YouTube link" inputmode="url" spellcheck="false" hidden />
+                      <button id="practice-tool-tab-youtube-load" type="button" class="secondary" hidden>Load Video</button>
+                        <button id="practice-tool-tab-sync-toggle" type="button" class="secondary" aria-pressed="false" title="Mark where bars start in the reference" disabled>Edit Sync</button>
+                        </div>
+                      </details>
+                      <div id="practice-tool-tab-audio-hint" class="score-routing-note" hidden title="Score audio uses the Mac's default output. The track selector changes notation; MIDI tracks controls change accompaniment.">MIDI output: macOS default · Track Mixer controls accompaniment</div>
                     </div>
                     <div class="practice-tool-tab-sync-bar" id="practice-tool-tab-sync-bar" hidden>
                       <button id="practice-tool-tab-sync-set" type="button" class="secondary practice-tool-tab-sync-set" title="Shortcut: T">Bar starts here</button>

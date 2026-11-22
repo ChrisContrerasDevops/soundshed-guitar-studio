@@ -1,6 +1,82 @@
 # Validación de Guitar Studio
 
 
+## Rediseño con referencia correcta — 2026-11-21
+
+El usuario aclaró que había enviado imágenes equivocadas y aportó el mockup
+«Interfaz de práctica Guitar con partitura ampliada.png». Este incremento rehace
+la apariencia de los controles, además del reparto de panel anterior. Referencia
+actualizada en producto/aceptación antes de implementar. HEAD de entrada al rediseño
+`53e7b481926a02ba722b1a9e762dcda044ea3705`, con cambios de layout previos conservados.
+
+Tarjeta con borde naranja, encabezado con icono, toolbar unificada con transporte,
+sliders temáticos, tarjetas paralelas Practice Tools/Track Mixer y filas MIDI con
+estados de color/texto. Papel y créditos alphaTab intactos. Opciones heredadas en
+Playback source; navegación/zoom conservados. A 800 px las tarjetas se apilan.
+
+Evidencia local `.cache/score-redesign-2026-11-21/`:
+
+| Comprobación | Resultado |
+| --- | --- |
+| UI build + verify final | **178 archivos / 1.497 pruebas aprobados**, tipos, lint y checks incluidos (`ui-verify-final.log`) |
+| Layout final | Typecheck/ESLint y **4/4** tests afectados aprobados; límite de altura descuenta márgenes de tarjeta |
+| WKWebView ancho | **Aprobado**: se solicitaron 1672 px y macOS limitó la ventana a **1470 px** (`wk-wide/wk-report.json`); captura inspeccionada frente a referencia |
+| Captura final ancha | **Aprobada**, `wk-preview/wk-score.png`; incluye sliders finales y conserva la regresión musical |
+| WKWebView estrecho | **Aprobado a 800 px** (`wk-800/wk-report.json`), captura con sliders finales y disposición apilada inspeccionada |
+| Regresión musical | AudioWorklet/PCM, volumen, Play/Pause/Stop, velocidad, dos vueltas de loop, Mute/Solo, cursor, zoom/compases, formatos, 20 ciclos, modo/reintento y liberación aprobados |
+| Standalone Release | **Build ARM64 aprobado** (`standalone-build.log`), assets comparados (`bundle-check.json`) |
+| Apertura real | PID inicial **90565**, executableURL verificada bajo el repositorio (`standalone-launch.log`); no se reutilizó la copia de Aplicaciones |
+
+La captura WebKit usa el ejercicio original Guitar/Bass y bridge simulado; permite
+comparar presentación pero no sustituye guitarra real. Se solicitó confirmación
+visual del usuario en SCORE de la nueva ventana. La escucha/continuidad con interfaz
+real y las matrices anteriores siguen pendientes; no se repitió CTest ni A/B DSP por
+este ajuste de presentación. StartupPresetDeferralTests continúa registrado como
+heredado. Sin cambios DSP, backing track, dependencias o configuración global; sin
+commits/push ni cambios al índice del usuario.
+
+
+## Ajuste visual según captura — 2026-11-21
+
+Referencia: imagen adjunta del usuario (disposición, no contenido musical/preset).
+HEAD `cb8571a4a6f436171d77cfff856fd39019fd53d1`; las herramientas de práctica
+anteriores estaban staged al comenzar. Se conservó el índice y no hubo commits/push.
+Especificación GP-LAYOUT-01…03 escrita antes del cambio.
+
+El panel ahora abre ampliado a todo ancho, con Restore/Hide como en la captura.
+Restore vuelve al reparto vertical: área de amplificador arriba y Score debajo,
+separador horizontal que ajusta altura (píldora central), mínimos 160/220 px y
+altura recordada en sesión. Practice tools empieza abierto. Se conserva el tema
+configurado; no se cambió canción, preset, branding ni preferencias del usuario.
+
+Evidencia local en `.cache/score-layout-2026-11-21/`:
+
+- Standalone Release **arm64 aprobado**, `standalone-build.log`; assets coinciden
+  (`bundle-check.json`), abierto con NSWorkspace (PID inicial 87570). La inspección
+  AX mediante Computer Use agotó su espera; no se afirma revisión visual automática
+  de la ventana nativa. Confirmación visual final en Standalone pendiente del usuario.
+- UI build y verify: **178 archivos / 1.497 tests aprobados**, tipos, lint, checks.
+- WKWebView 800 px: **aprobado**, `wk-800/wk-report.json`, mismo arrastre y regresiones.
+- Tras ajustar la apertura ampliada: typecheck/ESLint y **4/4** tests de layout
+  aprobados (altura, cancelación, teclado, Restore y redimensionado de ventana).
+- WKWebView 1200 px: **aprobado**, `wk-final/wk-report.json`. Panel a todo ancho,
+  arrastre vertical nativo, límites, Restore, render GP3–8, vistas, zoom/compases,
+  20 ciclos y toda la regresión musical (velocidad, loop, volumen, Mute/Solo,
+  recursos, cambio de modo/reintento y cursor); tema oscuro y captura inspeccionada.
+
+Las primeras ejecuciones dejaron evidencia de SVG diferido con el viewport fuera
+del área visible (`wk-1200`, `wk-1200-top`, `wk-layout-diagnostic`). Al abrir ampliado
+como la referencia el contenido es visible inicialmente. Además se corrigió el
+viewport maximizado que con height:auto crecía hasta el contenido entero, anulando
+scroll por compases (`wk-expanded`). Ahora tiene altura acotada responsive; la
+repetición aprobó navegación y ausencia de solapamiento de filas. Se conserva lazy
+rendering y la instancia alphaTab, sin instrumentación de producto nueva.
+
+No hubo cambios de DSP, transporte o dependencias. No se repitió CTest por este
+ajuste de layout: StartupPresetDeferralTests y las verificaciones de guitarra con
+hardware pendientes siguen documentados en las secciones anteriores.
+
+
 ## Herramientas de práctica — 2026-11-21
 
 Entrada `cb8571a4a6f436171d77cfff856fd39019fd53d1`, árbol limpio (incremento anterior

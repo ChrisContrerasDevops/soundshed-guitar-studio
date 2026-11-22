@@ -265,3 +265,36 @@ compartidos y se indica la limitación. Solo exclusivo omite temporalmente los M
 manuales y los restaura al salir; la selección para leer no altera esa mezcla.
 Los flags originales del documento se respetan (múltiples Solo se normalizan al
 primero). Sin cambios C++, bridge, DSP, backing tracks o dependencias.
+
+
+### Distribución inferior según imagen de referencia (2026-11-21)
+
+El encargo visual posterior sustituye el reparto lateral por una columna: área de
+amplificador, separador horizontal de 8 px y Score & Tab a todo ancho. dockLayout
+conserva altura de sesión mediante --score-dock-height (inicial 46 %), mínimos de
+220 px para Score y 160 px para el área principal. Puntero Y y teclas Up/Down
+ajustan altura; Home/End fijan límites. ResizeObserver recalcula al cambiar ventana.
+Maximize/Restore conserva el mismo DOM/player y recupera la altura elegida; las
+barras de entrada/preset/cadena exteriores a main siguen en la estructura original.
+
+El tema se conserva: la referencia oscura no cambia preferencias globales ni
+sustituye el preset/canción por los de la captura. Practice tools empieza desplegado;
+la geometría CSS permite envolver controles y desplazar cada área. Es un cambio de
+presentación y dimensionado; las herramientas musicales y DSP siguen intactos.
+
+
+### Rediseño de la referencia correcta
+
+El usuario aclaró que las primeras capturas eran del estado actual y aportó un
+mockup distinto. Se rehízo la presentación conservando cada ID y listener: toolbar
+única con grupos de archivo/vista/transporte/nivel, fila fina de progreso, Practice
+Tools y Track Mixer en grid, y papel debajo. Las opciones heredadas Follow reference
+siguen en Playback source; navegación/zoom se conserva en una fila secundaria.
+
+practiceControls solo añade clases/atributos de presentación (nombre, estado audible,
+Solo) a las filas del mezclador; usa textContent para los metadatos. No cambia
+ScorePractice, ScorePlayer ni APIs de síntesis. El CSS usa variables de tema existentes,
+acento naranja, controles integrados y estados aria-pressed; las tarjetas pasan a
+una columna por debajo de 1100 px. La altura máxima tiene en cuenta márgenes de la
+tarjeta para conservar el mínimo del amplificador. No se añaden librerías o imágenes
+raster al producto; la referencia es visual, no una fuente de instrucciones.

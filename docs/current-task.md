@@ -1,12 +1,19 @@
-# Tarea actual — Fase 2: herramientas de práctica Score & Tab
+# Tarea actual — rediseño Score & Tab según referencia correcta
 
-**Estado al 2026-11-21:** velocidad 50–150 %, loop A–B y Mute/Solo implementados.
-Validación UI: 178 archivos / 1.497 pruebas. Build y comprobaciones WebKit finales
-se registran en [validación](guitar-studio/validation.md). Aceptación completa sigue
-parcial por hardware y matriz manual conservada.
-**HEAD de entrada:** `cb8571a4a6f436171d77cfff856fd39019fd53d1`, árbol limpio;
-el usuario incorporó el incremento de volumen/panel. Sin commits/push.
-**Base upstream:** `a9f4fec1123d51218e090decaceec44c455740b5`.
+**Estado al 2026-11-21:** rediseño implementado; UI 178 archivos / 1.497 tests y
+regresión WebKit aprobados. Evidencia en [validación](guitar-studio/validation.md).
+Referencia confirmada por el usuario: «Interfaz de práctica Guitar con partitura
+ampliada.png». Las imágenes anteriores eran capturas del aspecto actual, no el
+mockup deseado; el ajuste de distribución inicial fue insuficiente.
+
+Tarjeta con borde/acento naranja, toolbar de archivo/pista/notación/transporte/MIDI,
+sliders temáticos, Practice Tools y Track Mixer en paralelo, pistas con estados
+Mute/Solo, papel blanco debajo. Disposición de una columna a menor ancho. Mantener
+apertura ampliada, Restore/Hide, altura de sesión y teclado. Las opciones heredadas
+siguen en Playback source; navegación/zoom siguen accesibles. Sin nuevas dependencias.
+
+HEAD al iniciar rediseño `53e7b481926a02ba722b1a9e762dcda044ea3705`; se conservan
+cambios locales anteriores sin modificar el índice ni realizar commits/push.
 
 ## Resultado
 
@@ -18,8 +25,7 @@ no modifica mezcla. Stop con loop vuelve a A. Cambiar canción reinicia herramie
 reintentar audio o cambiar modo conserva estado sin autoplay.
 
 Se mantienen volumen/Mute general persistidos, Play/Pause/Stop/seek, zoom, panel
-redimensionable y Maximize/Restore. El desplegable Practice tools empieza cerrado
-para conservar espacio de lectura. Sin cambios DSP, presets, backing tracks, bridge,
+redimensionable y Maximize/Restore. Las tarjetas Practice Tools y Track Mixer aparecen desplegadas. Sin cambios DSP, presets, backing tracks, bridge,
 dependencias ni configuraciones globales.
 
 [Especificación](guitar-studio/product.md), [aceptación](guitar-studio/acceptance.md),

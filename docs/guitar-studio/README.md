@@ -8,7 +8,10 @@ derivado; la referencia técnica upstream se conserva en el resto de `docs/`.
 1.9.0 y SoundFont local: Play/Pause/Stop, posición y cursor sobre el visor de Fase 1.
 El incremento de usabilidad añade volumen/Mute persistente y panel con separador
 y Maximize/Restore. Las herramientas de práctica añaden velocidad, A–B y Mute/Solo
-MIDI por pista; 1.497 pruebas UI aprobados. Ver validación del incremento actual.
+MIDI por pista. El ajuste visual solicitado ubica Score a todo el ancho bajo el
+amplificador, con separador horizontal y herramientas desplegadas. Ver validación
+del incremento actual. La referencia visual correcta se implementa con toolbar
+unificada, tarjetas Practice Tools/Track Mixer y controles naranja integrados.
 Build arm64 y pruebas WebKit completados; el usuario confirmó sonido, controles y
 cursor en SoundShed. La continuidad de guitarra con hardware y pendientes manuales
 de Fase 1 mantienen la aceptación parcial. Resultados en [validación](validation.md).

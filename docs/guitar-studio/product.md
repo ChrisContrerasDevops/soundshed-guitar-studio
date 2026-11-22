@@ -144,3 +144,40 @@ reintentar audio/cambiar modo los conserva para la misma canción, sin autoplay.
 En Follow reference se ocultan los controles nuevos y se conserva su transporte.
 No se implementa grabación, edición o sincronización nueva. Se mantienen pendientes
 la continuidad de guitarra y la matriz manual previa.
+
+
+### Distribución visual solicitada (referencia del 2026-11-21)
+
+Score & Tab abre ampliado como en la referencia (Restore disponible) y ocupa todo el ancho bajo el área principal, con encabezado, transporte,
+herramientas de práctica desplegadas, navegación/zoom y papel blanco. Mantener el
+tema elegido y los controles superiores de SoundShed; no cambiar dispositivo, preset,
+canción ni preferencias para imitar el contenido concreto de la captura.
+El separador horizontal ajusta altura por arrastre o flechas arriba/abajo; conserva
+altura de sesión y mínimos de las dos áreas. Maximize ocupa el área de trabajo,
+Restore vuelve al reparto anterior; Hide mantiene comportamiento existente.
+En ventanas pequeñas las filas se envuelven y cada área conserva desplazamiento.
+Este ajuste sustituye la distribución lateral y el separador vertical anteriores.
+
+
+### Rediseño visual de controles (corrección del 2026-11-21)
+
+El usuario indicó que mover el panel no cambió su diseño. Aplicar un tratamiento
+visual propio de Score: cabecera de archivo/vista, transporte en barra agrupada,
+progreso flexible y nivel MIDI separado, tarjetas de velocidad y loop en una fila
+cuando haya espacio, y mezclador con una tarjeta por pista. Usar jerarquía tipográfica,
+espaciado uniforme, bordes suaves y acentos del tema SoundShed. Eliminar apariencia
+nativa blanca de Mute/Solo; distinguir activo, silenciado y Solo mediante color/texto
+además de aria-pressed. Mantener nota de salida macOS y diferencia entre pista visual
+y MIDI, con menos peso visual. Papel blanco y créditos alphaTab conservados.
+
+Se trata de presentación: conservar IDs, listeners, reproducción, canales y prefs.
+No modificar DSP, backing tracks o dependencias. Controles accesibles con teclado,
+filas apiladas a 800 px y ninguna pérdida de opciones en ancho reducido.
+
+
+Referencia correcta confirmada: «Interfaz de práctica Guitar con partitura ampliada.png».
+Las capturas anteriores eran del aspecto actual. Usar tarjeta oscura con borde de
+acento naranja, título con icono, toolbar de archivo/pista/notación/transporte/MIDI,
+Practice Tools (velocidad y A–B) y Track Mixer en dos columnas; papel ancho debajo.
+Agrupar opciones de referencia y navegación secundarias conservando acceso por teclado.
+Adaptar a una columna al reducir ancho, sin duplicar IDs o mover la instancia musical.

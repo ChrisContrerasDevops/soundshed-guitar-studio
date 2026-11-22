@@ -1,19 +1,19 @@
-const SCORE_MIN = 320;
-const AMP_MIN = 360;
+const SCORE_MIN = 220;
+const AMP_MIN = 160;
 const HANDLE_WIDTH = 8;
+const DOCK_MARGIN = 14;
 
 /** Session-only layout. alphaTab's existing ResizeObserver reflows the same renderer. */
 export function initializeScoreDockLayout(main: HTMLElement, dock: HTMLElement): () => void {
   const handle = document.getElementById("score-dock-separator");
   const maximize = document.getElementById("score-dock-maximize");
-  let preferredWidth: number | null = null;
-  let maximized = false;
-  const wide = () => window.innerWidth > 1000;
-  const bounds = () => ({ min: SCORE_MIN, max: Math.max(SCORE_MIN, main.clientWidth - AMP_MIN - HANDLE_WIDTH) });
+  let preferredHeight: number | null = null;
+  let maximized = true;
+  const bounds = () => ({ min: SCORE_MIN, max: Math.max(SCORE_MIN, main.clientHeight - AMP_MIN - HANDLE_WIDTH - DOCK_MARGIN) });
   const apply = () => {
     const { min, max } = bounds();
-    const width = Math.max(min, Math.min(max, preferredWidth ?? main.clientWidth * 0.46));
-    main.style.setProperty("--score-dock-width", `${width}px`);
+    const height = Math.max(min, Math.min(max, preferredHeight ?? main.clientHeight * 0.46));
+    main.style.setProperty("--score-dock-height", `${height}px`);
     main.classList.toggle("score-dock-maximized", maximized && !dock.hidden);
     if (maximize) {
       maximize.textContent = maximized ? "Restore" : "Maximize";
@@ -21,27 +21,27 @@ export function initializeScoreDockLayout(main: HTMLElement, dock: HTMLElement):
       maximize.setAttribute("aria-pressed", String(maximized));
     }
     if (handle) {
-      handle.hidden = dock.hidden || maximized || !wide();
+      handle.hidden = dock.hidden || maximized;
       handle.setAttribute("aria-valuemin", String(min));
       handle.setAttribute("aria-valuemax", String(max));
-      handle.setAttribute("aria-valuenow", String(Math.round(width)));
-      handle.setAttribute("aria-valuetext", `Score panel ${Math.round(width)} pixels wide`);
+      handle.setAttribute("aria-valuenow", String(Math.round(height)));
+      handle.setAttribute("aria-valuetext", `Score panel ${Math.round(height)} pixels high`);
     }
   };
-  const setWidth = (value: number) => {
+  const setHeight = (value: number) => {
     const { min, max } = bounds();
-    preferredWidth = Math.max(min, Math.min(max, value));
+    preferredHeight = Math.max(min, Math.min(max, value));
     apply();
   };
   handle?.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || !wide() || maximized || dock.hidden) return;
+    if (event.button !== 0 || maximized || dock.hidden) return;
     event.preventDefault();
-    const start = dock.getBoundingClientRect().width;
-    const startX = event.clientX;
-    const previous = preferredWidth;
+    const start = dock.getBoundingClientRect().height;
+    const startY = event.clientY;
+    const previous = preferredHeight;
     handle.setPointerCapture(event.pointerId);
     document.body.classList.add("score-dock-resizing");
-    const move = (next: PointerEvent) => setWidth(start + startX - next.clientX);
+    const move = (next: PointerEvent) => setHeight(start + startY - next.clientY);
     const finish = (end: PointerEvent) => {
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("pointerup", finish);
@@ -50,7 +50,7 @@ export function initializeScoreDockLayout(main: HTMLElement, dock: HTMLElement):
       if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
       document.body.classList.remove("score-dock-resizing");
       if (end.type === "pointercancel" || end.type === "lostpointercapture") {
-        preferredWidth = previous;
+        preferredHeight = previous;
         apply();
       }
     };
@@ -60,12 +60,12 @@ export function initializeScoreDockLayout(main: HTMLElement, dock: HTMLElement):
     handle.addEventListener("lostpointercapture", finish);
   });
   handle?.addEventListener("keydown", (event) => {
-    if (!wide() || maximized || dock.hidden) return;
+    if (maximized || dock.hidden) return;
     const { min, max } = bounds();
-    const current = dock.getBoundingClientRect().width;
-    const next = event.key === "ArrowLeft" ? current + 32 : event.key === "ArrowRight" ? current - 32
+    const current = dock.getBoundingClientRect().height;
+    const next = event.key === "ArrowUp" ? current + 32 : event.key === "ArrowDown" ? current - 32
       : event.key === "Home" ? min : event.key === "End" ? max : null;
-    if (next !== null) { event.preventDefault(); setWidth(next); }
+    if (next !== null) { event.preventDefault(); setHeight(next); }
   });
   maximize?.addEventListener("click", () => { maximized = !maximized; apply(); });
   window.addEventListener("resize", apply);

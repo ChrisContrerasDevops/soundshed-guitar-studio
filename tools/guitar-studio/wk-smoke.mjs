@@ -28,7 +28,7 @@ const until = async (test, message) => {
 const dom = (html) => new DOMParser().parseFromString(html, "text/html");
 const read = async (url) => (await fetch(url)).text();
 try {
-  document.body.classList.add("theme-light");
+  document.body.classList.add("theme-dark");
   const index = dom(await read("/index.html"));
   for (const link of index.querySelectorAll('link[rel="stylesheet"]')) document.head.append(link);
   const header = dom(await read("/ui-components/header-icon-bar.html"));
@@ -52,8 +52,8 @@ try {
     assert(request.type === "browsePracticeToolTab", "Open must use the native bridge");
     const bytes = new Uint8Array(await (await fetch(`/tests/fixtures/guitar-studio/${name}`)).arrayBuffer());
     session.onTabFileLoaded({ id: name, fileName: name, data: btoa(String.fromCharCode(...bytes)), requestId: request.requestId });
-    byId("viewport").scrollIntoView({ block: "nearest" });
-    await until(() => { if (!surface.querySelector("svg")) byId("viewport").scrollIntoView({ block: "nearest" }); return surface.querySelector("svg") && view.hasScore(); }, `No SVG for ${name}: ${session.getTabError()}`);
+    byId("viewport").scrollIntoView({ block: "start" });
+    await until(() => { if (!surface.querySelector("svg")) byId("viewport").scrollIntoView({ block: "start" }); return surface.querySelector("svg") && view.hasScore(); }, `No SVG for ${name}: ${session.getTabError()}`);
     await pause(200);
     assert(!session.getTabError(), session.getTabError());
     results.push({ file: name, ...view.getScoreViewState(), svg: surface.querySelectorAll("svg").length });
@@ -89,23 +89,26 @@ try {
   await pause(400);
   const dock = document.getElementById('score-dock');
   const separator = document.getElementById('score-dock-separator');
-  const initialWidth = dock.getBoundingClientRect().width;
-  if (innerWidth > 1000) {
-    send({ click: 'score-dock-separator', dragDelta: -100 });
-    await until(() => dock.getBoundingClientRect().width > initialWidth + 50, 'Native separator drag must widen score');
-    assert(dock.getBoundingClientRect().width >= 320 && document.querySelector('main > .tab-panel').getBoundingClientRect().width >= 360, 'Panel minima');
-  } else assert(separator.hidden, 'Narrow layout must hide horizontal separator');
-  const splitWidth = dock.getBoundingClientRect().width;
+  if (document.querySelector("main").classList.contains("score-dock-maximized")) {
+    document.getElementById("score-dock-maximize").click(); await pause(500);
+  }
+  const initialHeight = dock.getBoundingClientRect().height;
+  send({ click: 'score-dock-separator', dragDeltaY: -80 });
+  await until(() => dock.getBoundingClientRect().height > initialHeight + 30, 'Native separator drag must enlarge score vertically');
+  assert(dock.getBoundingClientRect().height >= 220 && document.querySelector('main > .tab-panel').getBoundingClientRect().height >= 160, 'Panel height minima');
+  assert(Math.abs(dock.getBoundingClientRect().width - (document.querySelector('main').clientWidth - 20)) < 2, 'Score must span full width');
+  const splitHeight = dock.getBoundingClientRect().height;
   document.getElementById('score-dock-maximize').click(); await pause(700);
-  assert(dock.getBoundingClientRect().width > splitWidth || innerWidth <= 1000, 'Maximize widens score');
+  assert(dock.getBoundingClientRect().height > splitHeight, 'Maximize enlarges score');
   assert(surface.querySelector('svg'), 'Maximize keeps score rendered');
   document.getElementById('score-dock-maximize').click(); await pause(700);
-  assert(Math.abs(dock.getBoundingClientRect().width - splitWidth) < 2, 'Restore keeps chosen width');
+  assert(Math.abs(dock.getBoundingClientRect().height - splitHeight) < 2, 'Restore keeps chosen height');
   const audio = new URLSearchParams(location.search).has("audio")
     ? await exerciseAudio({ byId, view, probe: audioProbe, assert, pause, until, send, open, workers }) : audioProbe.snapshot();
   assert(!messages.some((m) => ["setPracticeToolTransport", "seekPracticeToolFile", "setParameter", "loadPreset"].includes(m.type)), "Score audio must not send native audio/transport messages");
   // MIDI can become ready before the worker has replaced resize placeholders.
   document.getElementById('score-dock-maximize').click();
+  dock.scrollTop = 0;
   await pause(1500);
   assert(surface.querySelector('svg') && byId('viewport').clientHeight >= 180, 'Maximized score viewport');
   assert(byId('stage').getBoundingClientRect().bottom <= byId('hint').getBoundingClientRect().top + 2, 'Score stage must not overlap hint');
@@ -113,4 +116,4 @@ try {
   assert(remoteResources.length === 0, "Local score viewing must not fetch remote resources");
   assert(document.documentElement.scrollWidth <= innerWidth, "Dock must fit the window width");
   send({ success: true, results, cycles: 20, workers, audio, width: innerWidth, remoteResources, checks: ["native request emitted", "SVG per fixture", "tracks", "three stave profiles", "zoom", "bar scroll", "dock identity", "invalid-file recovery", "workers released on close", "no audio/transport messages"] });
-} catch (error) { send({ success: false, error: String(error), results, audio: audioProbe.snapshot() }); }
+} catch (error) { send({ success: false, error: String(error), layout: ["score-dock", "practice-tool-tab-viewport", "practice-tool-tab-surface"].map(id => { const el=document.getElementById(id); return { id, rect: el?.getBoundingClientRect().toJSON(), scrollTop: el?.scrollTop, html: el?.innerHTML.slice(-600) }; }), results, audio: audioProbe.snapshot() }); }

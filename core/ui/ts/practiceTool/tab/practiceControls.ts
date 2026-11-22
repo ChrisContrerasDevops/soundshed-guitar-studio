@@ -19,7 +19,10 @@ export function renderPracticeControls(): void {
   if (!controller) { tracksKey = ""; element("midi-tracks")?.replaceChildren(); return; }
   const state = controller.getState();
   const speed = element<HTMLInputElement>("speed");
-  if (speed) speed.value = String(state.speed);
+  if (speed) {
+    speed.value = String(state.speed);
+    speed.style.setProperty("--score-fill", `${state.speed - 50}%`);
+  }
   const value = element("speed-value");
   if (value) value.textContent = `${state.speed}%`;
   for (const name of ["loop-start", "loop-end"]) {
@@ -43,9 +46,15 @@ export function renderPracticeControls(): void {
     host.replaceChildren();
     for (const track of state.tracks) {
       const row = document.createElement("div"); row.className = "score-midi-track";
-      const label = document.createElement("span"); label.textContent = track.name;
-      row.append(label);
-      const status = document.createElement("span"); status.textContent = track.audible ? "Enabled" : "Silent"; row.append(status);
+      row.dataset.audible = String(track.audible);
+      row.dataset.solo = String(track.solo);
+      const icon = document.createElement("span"); icon.className = "score-track-icon";
+      icon.textContent = "♫"; icon.setAttribute("aria-hidden", "true"); row.append(icon);
+      const info = document.createElement("div"); info.className = "score-track-info";
+      const label = document.createElement("span"); label.className = "score-track-name"; label.textContent = track.name;
+      const status = document.createElement("span"); status.className = "score-track-status";
+      status.textContent = track.solo ? "Solo" : track.audible ? "Playing enabled" : "Muted";
+      info.append(label, status); row.append(info);
       for (const action of ["mute", "solo"] as const) {
         const button = document.createElement("button"); button.type = "button";
         button.textContent = action === "mute" ? "Mute" : "Solo";
