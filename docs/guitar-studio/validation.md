@@ -1,6 +1,61 @@
 # Validación de Guitar Studio
 
 
+
+## Export PDF — iniciado 2026-11-21, cierre 2026-11-25
+
+HEAD observado `52e836c4788782da21042a35b4af5da9da9c8f09`. Especificación y criterios
+GP-PDF-01…05 precedieron al código. Se conservó el rediseño y los cambios del usuario;
+sin commits/push. Evidencia local en `.cache/score-pdf-2026-11-21/` (nombre del inicio).
+
+| Validación | Resultado |
+| --- | --- |
+| UI build + verify | **179 archivos / 1.501 tests aprobados** frente a 178/1.497; tipos, lint y checks aprobados (`ui-verify-header-final.log`) |
+| PDF unitario | Cuatro pruebas nuevas: render sin audio/lazy, pista/vista, fuente, metadatos escapados, sanitización, nombre, aborto, error/limpieza |
+| WKWebView | **Preparación durante audio activo aprobada** y HTML de Tab/Notation/ScoreTab generado (`wk-pdf-release/`); se conservan casos musicales anteriores y liberación de worker |
+| Build Standalone | **Release arm64 aprobado** (`standalone-header.log`); helper macOS sin warnings en esa compilación; bundle comparado |
+| Helper nativo final | Exporta realmente `combined-header.pdf`, `tab-header.pdf`, `notation-header.pdf`, `multipage-release.pdf`; cancelación sin archivo (`cancel-release.json`) |
+| PDF real / visual | CoreGraphics/PDFKit: **A4 595×842 pt**, una página por vista del ejercicio; documento sintético de cuatro copias paginado en **3 páginas**; PNGs inspeccionados |
+| CTest selectivo Debug | **2/3**, PracticeTabMessagesTests y PracticeToolCrossfadeTests pasan; `StartupPresetDeferralTests` conserva fallo heredado (`ctest-selective.log`) |
+| Tamaños C++ | Mismos **9 excesos heredados**, sin subir límites (`cpp-sizes.log`) |
+| Formato C++ automático | Herramienta invocada, no ejecutable por faltar clang-format 22.1.3 fijado (`format.log`); sin instalar herramientas globales |
+| Standalone real | Build abierta con executableURL del repositorio verificada (PID inicial 5723). **Usuario confirmó** que abre diálogo, guarda y el PDF se ve bien |
+
+Se usa el mismo target CMake/herramientas de fases previas. No hay cambios core/DSP,
+protocolos de guitarra, paquetes npm, lockfiles o submódulos. Los cambios nativos son
+solo editor + helper de impresión y su registro CMake ARC. La copia del helper JS
+oficial JUCE ya presente en el submódulo no añade otro framework o motor PDF.
+
+El harness nativo enlaza el **mismo helper/archivo estático del producto**. Sustituye
+solo la respuesta de NSSavePanel por un destino de caché para automatizar pruebas;
+WKWebView, fuentes, NSPrintOperation, validación y escritura/reemplazo son reales.
+Se verificó también la cancelación sin archivo. El documento de tres páginas es una
+prueba sintética de paginación, no una certificación de un corpus completo de canciones
+largas. El recorrido visible de guardado lo confirmó separadamente el usuario.
+
+La impresión conserva encabezado/metadatos mediante HTML escapado independiente
+del perfil; alphaTab dibuja sistemas sin duplicar título/álbum/artista. La fuente
+Bravura va embebida y el crédito alphaTab permanece en el papel. Los SVG completos
+no dependen de lo visible en pantalla, y no incluyen cursor/selección. Se revisaron
+notas, tablatura y cortes entre sistemas en las páginas renderizadas con PDFKit.
+No estaban disponibles pdftoppm/pdfinfo; se usaron las APIs incluidas en macOS sin
+instalar herramientas del sistema, siguiendo la revisión visual de la skill PDF.
+
+Incidencias de desarrollo preservadas: tipos de NodeList/Map y control-regex de ESLint
+se corrigieron; el primer test buscaba atribución solo en SVG, por lo que se añadió
+crédito explícito al documento. Una automatización inicial intentó NSSavePanel.ok
+(no implementado en macOS 27) y falló en el **harness**, no en SoundShed; se sustituyó
+por la respuesta simulada del selector. La revisión posterior encontró título ausente
+en Notation y lo hizo independiente del perfil. Una espera fija de 900 ms del cursor
+se sustituyó por esperar cambio real, conservando el límite de la prueba.
+
+Pendiente: overwrite con confirmación visible y destinos especiales/volúmenes,
+macOS mínimo y formatos plugin, archivos grandes, impresión bajo carga, continuidad
+de guitarra NAM+IR+FX con hardware y matrices previas. El usuario no disponía de
+hardware en su última confirmación. No se repitió A/B offline ni suite core completa.
+La exportación actual es macOS; otras plataformas muestran disponibilidad explícita.
+
+
 ## Rediseño con referencia correcta — 2026-11-21
 
 El usuario aclaró que había enviado imágenes equivocadas y aportó el mockup

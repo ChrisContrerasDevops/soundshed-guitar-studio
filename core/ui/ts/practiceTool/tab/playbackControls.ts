@@ -1,5 +1,5 @@
 import { bindPracticeControls, renderPracticeControls } from "./practiceControls.js";
-import { getScorePlaybackState, pauseScore, playScore, retryScoreAudio, refreshScoreVolume, seekScore, setPlaybackMode, stopScore } from "./tabView.js";
+import { exportCurrentScorePdf, getPdfExportState, getScorePlaybackState, pauseScore, playScore, retryScoreAudio, refreshScoreVolume, seekScore, setPlaybackMode, stopScore } from "./tabView.js";
 
 import { getScoreVolume, storeScoreVolume, storeScoreMuted } from "./scoreVolume.js";
 
@@ -27,6 +27,15 @@ export function renderPlaybackControls(): void {
     mute.classList.toggle("is-active", muted);
     mute.title = muted ? "MIDI muted — click to restore volume" : "Mute Guitar Pro MIDI";
   }
+  const pdf = getPdfExportState();
+  const exportButton = element<HTMLButtonElement>("export-pdf");
+  if (exportButton) {
+    exportButton.disabled = !pdf.supported || pdf.busy || !getScorePlaybackState().loaded;
+    exportButton.textContent = pdf.busy ? "Exporting…" : "Export PDF";
+    exportButton.title = pdf.supported ? "Save the selected track and notation as PDF" : "PDF export is available in the macOS application";
+  }
+  const exportStatus = element("pdf-status");
+  if (exportStatus) { exportStatus.textContent = pdf.status; exportStatus.hidden = !pdf.status; }
   const state = getScorePlaybackState();
   const panel = element("playback");
   if (!panel) return;
@@ -63,6 +72,7 @@ export function renderPlaybackControls(): void {
 
 export function bindPlaybackControls(modeChanged: () => void): void {
   bindPracticeControls();
+  element("export-pdf")?.addEventListener("click", () => { void exportCurrentScorePdf(); });
   element<HTMLInputElement>("volume")?.addEventListener("input", (event) => {
     storeScoreVolume((event.target as HTMLInputElement).valueAsNumber);
     renderPlaybackControls();

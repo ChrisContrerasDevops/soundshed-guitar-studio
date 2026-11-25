@@ -248,3 +248,15 @@ naranja, tarjetas paralelas Practice Tools/Track Mixer y filas MIDI temáticas. 
 runner conserva el corpus y el recorrido de regresión de audio/visor; probar también
 800 px para la disposición apilada. La inspección visual acompaña a los checks de
 IDs, DOM, tipos/lint y tests; no basta con verificar el cambio de distribución.
+
+
+## Exportar PDF
+
+scorePdf.test.ts cubre renderer de impresión sin player/lazy, pista/vista capturadas,
+fuente embebida, escape/sanitización, nombre seguro, aborto, errores y limpieza.
+El runner WebKit prepara HTML real del fixture y verifica SVG completos, fuente,
+créditos, ausencia de cursor/scripts y liberación del worker temporal, conservando
+los casos de reproducción anteriores. La exportación nativa debe producir un PDF
+real y revisar sus páginas renderizadas; texto extraído o byte header no basta.
+Probar cancelación del guardado, overwrite aprobado y destino sin permiso; no
+interpretar cancelar como error ni interrumpir la guitarra.

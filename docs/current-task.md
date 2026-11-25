@@ -1,55 +1,42 @@
-# Tarea actual — rediseño Score & Tab según referencia correcta
+# Tarea actual — Exportar PDF en Score & Tab
 
-**Estado al 2026-11-21:** rediseño implementado; UI 178 archivos / 1.497 tests y
-regresión WebKit aprobados. Evidencia en [validación](guitar-studio/validation.md).
-Referencia confirmada por el usuario: «Interfaz de práctica Guitar con partitura
-ampliada.png». Las imágenes anteriores eran capturas del aspecto actual, no el
-mockup deseado; el ajuste de distribución inicial fue insuficiente.
-
-Tarjeta con borde/acento naranja, toolbar de archivo/pista/notación/transporte/MIDI,
-sliders temáticos, Practice Tools y Track Mixer en paralelo, pistas con estados
-Mute/Solo, papel blanco debajo. Disposición de una columna a menor ancho. Mantener
-apertura ampliada, Restore/Hide, altura de sesión y teclado. Las opciones heredadas
-siguen en Playback source; navegación/zoom siguen accesibles. Sin nuevas dependencias.
-
-HEAD al iniciar rediseño `53e7b481926a02ba722b1a9e762dcda044ea3705`; se conservan
-cambios locales anteriores sin modificar el índice ni realizar commits/push.
+**Estado al 2026-11-25:** opción Export PDF implementada en macOS. UI 179 archivos /
+1.501 pruebas aprobados; preparación WebKit durante reproducción y PDF A4 real de
+una/tres páginas comprobados. [Validación](guitar-studio/validation.md) conserva
+comandos, resultados y límites. El trabajo empezó el 21; se mantiene ese nombre de
+caché. HEAD observado al cierre: `52e836c4788782da21042a35b4af5da9da9c8f09`.
+Sin commits/push, cambios DSP, nuevos paquetes o configuraciones globales.
 
 ## Resultado
 
-Una AlphaTabApi 1.9.0 conserva parser, renderer, cursor y AlphaSynth. Practice tools
-contiene velocidad por pasos de 5 y Reset, A/B inclusivo por compases, Enable/Disable
-loop/Clear, pistas Mute y Solo exclusivo. Solo restaura Mute manual al salir;
-canales compartidos se controlan juntos y están señalados. Cambiar pista visual
-no modifica mezcla. Stop con loop vuelve a A. Cambiar canción reinicia herramientas;
-reintentar audio o cambiar modo conserva estado sin autoplay.
+Export PDF guarda toda la canción de la pista y vista seleccionadas (Tab, Notation
+o Notation + Tab), con escala de impresión estable y no el zoom de pantalla.
+Un renderer temporal alphaTab sin audio/lazy genera SVG completos y fuente embebida;
+se destruye al terminar. El helper del editor usa NSSavePanel y WKWebView/AppKit
+para paginar y guardar A4. El destino lo elige el usuario; no viene de JavaScript.
+Se muestran preparación, éxito, cancelación y error. Otras plataformas indican
+que PDF está disponible en la aplicación macOS. El transporte y mezcla no cambian.
 
-Se mantienen volumen/Mute general persistidos, Play/Pause/Stop/seek, zoom, panel
-redimensionable y Maximize/Restore. Las tarjetas Practice Tools y Track Mixer aparecen desplegadas. Sin cambios DSP, presets, backing tracks, bridge,
-dependencias ni configuraciones globales.
-
-[Especificación](guitar-studio/product.md), [aceptación](guitar-studio/acceptance.md),
-[arquitectura](guitar-studio/architecture.md) y [pruebas](guitar-studio/testing.md)
-distinguen implementación de evidencia. StartupPresetDeferralTests sigue heredado;
-la repetición selectiva core se registra sin ocultar ese fallo.
+Se conserva el rediseño confirmado por el usuario: borde naranja, toolbar unificada,
+Practice Tools/Track Mixer, papel ancho, panel inferior y Maximize/Restore. Siguen
+velocidad, loop y Mute/Solo, volumen general, navegación y zoom anteriores.
 
 ## Siguiente comprobación concreta
 
-En Standalone: abrir ejercicio Guitar/Bass, desplegar Practice tools, escuchar
-50/100/150 % (misma afinación), loop A=2/B=2, Pause/Stop/Reset/Disable y Solo/Mute.
-Confirmar con guitarra/interfaz NAM+IR+FX que silenciar guitarra MIDI deja bajos y
-otros instrumentos mientras continúa la guitarra real. Registrar dispositivos,
-frecuencias/buffers, cortes, latencia y carga según la estrategia existente.
-El usuario no disponía de hardware en la última confirmación; no sustituirlo con
-PCM sintetizado ni pruebas offline. La escucha confirmada en el incremento original
-AlphaSynth no certifica estos controles nuevos.
+En la build arm64 abierta: SCORE → abrir canción → seleccionar pista/vista →
+Export PDF → elegir destino → abrir PDF. Verificar también cancelar y sobrescribir
+un PDF de prueba propio con confirmación del sistema. El harness nativo ejercita
+el helper real y simula solo la elección del destino. El usuario confirmó el
+2026-11-25 que el diálogo abre, guarda y el PDF se ve bien. Queda comprobar overwrite
+visible con un PDF de prueba y destinos especiales.
 
-Se conservan pendientes de Fase 1 y usabilidad: matriz diálogo/arrastre por formato,
-recall con original movido, arranque frío sin red, memoria/CPU, archivos grandes y
-preferencias de volumen/Mute tras reinicio real. La causa de la ventana negra
-histórica no se aisló. Continuidad de guitarra, A/B Release y perf siguen pendientes.
+Se conservan los pendientes anteriores: guitarra/interfaz NAM+IR+FX durante uso de
+partitura/exportación, frecuencias/buffers, CPU/latencia, archivos grandes, matriz
+manual de importación/recall, arranque sin red y preferencias tras reinicio. No había
+hardware disponible en la última confirmación. StartupPresetDeferralTests sigue
+heredado. La causa histórica de la ventana negra no se aisló.
 
-Antes de distribuir: procedencia completa de muestras SONiVOX (licencia declarada
-Apache-2.0), marca/servicios y obligaciones del artefacto; ver integración. No ampliar
-a edición, grabación o sincronización nueva ni reparar deuda ajena. No realizar
-commits/push ni cerrar criterios manuales por inferencia.
+Antes de distribuir revisar procedencia de SONiVOX, marca/servicios y obligaciones
+correspondientes. No añadir edición, grabación o sincronización nueva ni corregir
+deuda ajena sin encargo. No realizar commits/push ni cerrar criterios manuales por
+inferencia. Arquitectura y criterios están enlazados desde el índice SDD.

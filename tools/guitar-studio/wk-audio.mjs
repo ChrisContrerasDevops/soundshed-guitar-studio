@@ -59,8 +59,8 @@ export async function exerciseAudio({ byId, view, probe, assert, pause, until, s
   document.getElementById('score-dock-maximize').click(); await pause(500);
   document.getElementById('score-dock-maximize').click(); await pause(500);
   assert(state().playing && state().position > beforeLayout, 'Layout must preserve playback');
-  const first = cursor(); await pause(900);
-  assert(first && first !== cursor(), 'Beat cursor must advance');
+  const first = cursor();
+  await until(() => first && first !== cursor(), 'Beat cursor must advance');
   // Production gain controls must silence synthesis while its clock/cursor keep moving.
   const volume = byId('volume');
   const setVolume = value => { volume.value = String(value); volume.dispatchEvent(new Event('input')); };

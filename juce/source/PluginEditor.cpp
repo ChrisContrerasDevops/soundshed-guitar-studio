@@ -1,4 +1,7 @@
 #include "PluginEditor.h"
+#if JUCE_MAC
+#include "editor/ScorePdfExport.h"
+#endif
 
 #include <cstdlib>
 #include <cstring>
@@ -507,6 +510,13 @@ PluginEditor::PluginEditor(PluginProcessorAdapter& p)
                       complete(juce::var());
                   });
 
+#if JUCE_MAC
+          options = options.withNativeFunction(
+              "exportScorePdf", [this](const juce::Array<juce::var>& args, auto complete) {
+                  soundshed::editor::exportScorePdf(*this, args.isEmpty() ? juce::var() : args[0], std::move(complete));
+              });
+#endif
+
 #if JUCE_WEB_BROWSER_RESOURCE_PROVIDER_AVAILABLE
           options = options.withResourceProvider([this](const auto& url) { return getResource(url); },
                                                  std::optional<juce::String>{getResourceRootUrl()});
@@ -657,6 +667,9 @@ PluginEditor::PluginEditor(PluginProcessorAdapter& p)
 
 PluginEditor::~PluginEditor()
 {
+#if JUCE_MAC
+    soundshed::editor::cancelScorePdfExport(*this);
+#endif
     // The base destructor then reports the editor hidden (switching the audio thread's
     // metering off), after the page's callback is gone so nothing reaches the dying page.
     processorRef.setWebMessageCallback(nullptr);

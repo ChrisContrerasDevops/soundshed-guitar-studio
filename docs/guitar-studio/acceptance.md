@@ -143,3 +143,24 @@ GP-DESIGN-03: comparar captura final con estado anterior, build/UI y regresión 
 GP-DESIGN-01/02: presentación renovada y regresión UI/WebKit aprobadas. La inspección
 usa ahora el mockup correcto aportado tras la aclaración del usuario. Los criterios
 de hardware previos se conservan; ningún cambio de DSP se deriva del rediseño.
+
+
+### Exportar PDF — especificación previa
+
+| ID | Criterio |
+| --- | --- |
+| GP-PDF-01 | Export PDF disponible con documento; genera PDF A4 multipágina de la pista y vista visual seleccionadas, con notas/tabs y atribución legibles |
+| GP-PDF-02 | Diálogo nativo permite elegir destino, cancelar y confirmar sobrescritura; error no cierra app ni bloquea nuevos intentos |
+| GP-PDF-03 | Se exporta toda la canción sin depender de lazy rendering, viewport, zoom, Solo o loop; se libera renderer temporal y no se altera AlphaSynth/DSP |
+| GP-PDF-04 | Entradas acotadas, metadatos escapados, HTML sin scripts/red y nombre seguro; cierre/reemplazo invalida preparación |
+| GP-PDF-05 | UI/tests, build ARM64 y PDF real inspeccionado; pendientes hardware y StartupPresetDeferralTests se conservan |
+
+
+Estado GP-PDF al 2026-11-25: GP-PDF-01/03 comprobados con SVG reales y PDFs A4
+inspeccionados visualmente, más preparación durante reproducción. GP-PDF-02 usa
+el helper real con respuesta del selector simulada en el harness: cancelación y
+escritura verificadas; usuario confirma recorrido visible de guardar/abrir el PDF.
+Confirmación visible de overwrite/destinos especiales pendiente.
+GP-PDF-04 cubre sanitización/aborto/limpieza en tests y CSP nativa; no es auditoría
+completa de archivos hostiles. GP-PDF-05 tiene build y suite UI aprobados; conserva
+hardware, fallos heredados y limitaciones detallados en validación.

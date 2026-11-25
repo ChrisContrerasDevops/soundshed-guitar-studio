@@ -4,17 +4,11 @@ Fase 0, iniciada el 17 de noviembre de 2026; revalidación técnica el 18. Base:
 `a9f4fec1123d51218e090decaceec44c455740b5`. Esta documentación describe el proyecto
 derivado; la referencia técnica upstream se conserva en el resto de `docs/`.
 
-**Estado al 2026-11-21:** Fase 2 implementa reproducción Guitar Pro con AlphaSynth
-1.9.0 y SoundFont local: Play/Pause/Stop, posición y cursor sobre el visor de Fase 1.
-El incremento de usabilidad añade volumen/Mute persistente y panel con separador
-y Maximize/Restore. Las herramientas de práctica añaden velocidad, A–B y Mute/Solo
-MIDI por pista. El ajuste visual solicitado ubica Score a todo el ancho bajo el
-amplificador, con separador horizontal y herramientas desplegadas. Ver validación
-del incremento actual. La referencia visual correcta se implementa con toolbar
-unificada, tarjetas Practice Tools/Track Mixer y controles naranja integrados.
-Build arm64 y pruebas WebKit completados; el usuario confirmó sonido, controles y
-cursor en SoundShed. La continuidad de guitarra con hardware y pendientes manuales
-de Fase 1 mantienen la aceptación parcial. Resultados en [validación](validation.md).
+**Estado al 2026-11-25:** Export PDF añadido en macOS para guardar la pista y vista
+seleccionadas como PDF A4, conservando el rediseño y las herramientas de práctica.
+Build arm64 y 1.501 tests UI aprobados; generación nativa de PDFs reales y preparación
+WebKit comprobadas. El usuario confirmó el guardado y visualización del PDF. Continuidad de guitarra
+con hardware y casos de overwrite/destinos especiales siguen pendientes. Evidencia en [validación](validation.md).
 
 | Fuente única | Contenido |
 | --- | --- |

@@ -298,3 +298,22 @@ acento naranja, controles integrados y estados aria-pressed; las tarjetas pasan 
 una columna por debajo de 1100 px. La altura máxima tiene en cuenta márgenes de la
 tarjeta para conservar el mínimo del amplificador. No se añaden librerías o imágenes
 raster al producto; la referencia es visual, no una fuente de instrucciones.
+
+
+### Exportar PDF
+
+La impresión popup de AlphaTabApi.print usa window.open/print; el host actual no
+crea ese popup ni un diálogo de impresión. Se reutilizan sus parámetros de render
+A4 (escala 0,8, lazy desactivado) en un renderer temporal con PlayerMode.Disabled.
+pdfExport.ts captura pista/vista y serializa todos los SVG, con Bravura embebida,
+metadatos escapados, elementos activos eliminados y crédito explícito alphaTab.
+El renderer se destruye incluso tras aborto/error; la instancia musical no cambia.
+
+El editor registra exportScorePdf como función nativa de JUCE solo en macOS. Se
+carga bajo demanda el helper frontend oficial de JUCE ya presente en el submódulo;
+no se añade un protocolo de audio ni una dependencia externa. ScorePdfExport_mac.mm
+muestra NSSavePanel, carga el HTML en WKWebView efímero con JavaScript desactivado y
+CSP sin red, y usa NSPrintOperation A4 para PDF paginado. Escribe primero un temporal
+verificado con CoreGraphics y después mueve/reemplaza el destino aprobado por el
+usuario. No se aceptan rutas de destino desde JS. Límite 16 MiB, una tarea nativa,
+timeouts y cancelación al cerrar editor; no se modifica el callback DSP.

@@ -1,3 +1,4 @@
+import { canExportScorePdf, prepareScorePdf, saveScorePdf } from "./pdfExport.js";
 /**
  * The tab view: one alphaTab instance rendering the open score, its cursor
  * driven either by AlphaSynth or by the existing reference transport.
@@ -64,6 +65,9 @@ let playbackMode: PlaybackMode = "score";
 let modeChosen = false;
 let scorePlayer: ScorePlayer | null = null;
 let scorePractice: ScorePractice | null = null;
+let pdfAbort: AbortController | null = null;
+let pdfBusy = false;
+let pdfStatus = "";
 
 function staveProfile(at: AlphaTabNamespace, choice: StaveChoice): number {
   return choice === "scoretab" ? at.StaveProfile.ScoreTab : choice === "score" ? at.StaveProfile.Score : at.StaveProfile.Tab;
@@ -359,6 +363,8 @@ export async function openScore(bytes: Uint8Array, trackIndex: number): Promise<
 }
 
 export function closeScore(): void {
+  pdfAbort?.abort();
+  pdfStatus = "";
   scorePractice?.dispose();
   scorePractice = null;
   ++loadGeneration;
@@ -559,3 +565,31 @@ export function retryScoreAudio(): void {
 export function refreshScoreVolume(): void { scorePlayer?.applyVolume(); }
 
 export function getScorePractice(): ScorePractice | null { return scorePractice; }
+
+export function getPdfExportState(): { supported: boolean; busy: boolean; status: string } {
+  return { supported: canExportScorePdf(), busy: pdfBusy, status: pdfStatus };
+}
+
+export async function exportCurrentScorePdf(): Promise<void> {
+  if (!api?.score || !namespace || pdfBusy || !canExportScorePdf()) return;
+  const current = api;
+  const abort = new AbortController(); pdfAbort = abort;
+  pdfBusy = true; pdfStatus = "Preparing PDF…"; callbacks?.onPlaybackChanged?.();
+  try {
+    const request = await prepareCurrentScorePdf(abort.signal);
+    if (abort.signal.aborted || current !== api) return;
+    pdfStatus = "Choose where to save the PDF…"; callbacks?.onPlaybackChanged?.();
+    const result = await saveScorePdf(request);
+    if (current !== api) return;
+    pdfStatus = result.error || (result.cancelled ? "PDF export cancelled." : `PDF saved: ${result.fileName || request.fileName}`);
+  } catch (error: unknown) {
+    if (!abort.signal.aborted && current === api) pdfStatus = error instanceof Error ? error.message : String(error);
+  } finally {
+    pdfBusy = false; pdfAbort = null; callbacks?.onPlaybackChanged?.();
+  }
+}
+
+export async function prepareCurrentScorePdf(signal: AbortSignal): Promise<{ html: string; fileName: string }> {
+  if (!api?.score || !namespace) throw new Error("Open a score before exporting.");
+  return prepareScorePdf(api, namespace, signal);
+}

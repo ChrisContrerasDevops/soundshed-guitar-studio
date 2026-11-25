@@ -106,6 +106,25 @@ try {
   const audio = new URLSearchParams(location.search).has("audio")
     ? await exerciseAudio({ byId, view, probe: audioProbe, assert, pause, until, send, open, workers }) : audioProbe.snapshot();
   assert(!messages.some((m) => ["setPracticeToolTransport", "seekPracticeToolFile", "setParameter", "loadPreset"].includes(m.type)), "Score audio must not send native audio/transport messages");
+  send({ click: 'practice-tool-tab-play' });
+  await until(() => view.getScorePlaybackState().playing && view.getScorePlaybackState().position > 300, 'Play before PDF export');
+  const beforePdf = view.getScorePlaybackState();
+  const pdf = await view.prepareCurrentScorePdf(new AbortController().signal);
+  assert(pdf.html.includes('data:font/woff2;base64,') && pdf.html.includes('alphaTab'), 'Print embeds music font and attribution');
+  assert(!pdf.html.includes('at-cursor') && !pdf.html.includes('<script'), 'Print omits cursor and active scripts');
+  assert(pdf.html.split('<svg').length > 2, 'Complete print render contains multiple systems');
+  assert(view.getScorePlaybackState().loaded && view.getScorePlaybackState().mode === beforePdf.mode, 'PDF preparation must preserve score/player');
+  send({ pdfHtml: pdf.html });
+  await until(() => view.getScorePlaybackState().playing && view.getScorePlaybackState().position > beforePdf.position + 100, 'PDF preparation must preserve live playback');
+  send({ click: 'practice-tool-tab-stop' });
+  await until(() => !view.getScorePlaybackState().playing, 'Stop after PDF export');
+  for (const profile of ['tab', 'score']) {
+    change('staves', profile); await pause(400);
+    const other = await view.prepareCurrentScorePdf(new AbortController().signal);
+    send({ pdfHtml: other.html, pdfName: `score-${profile}` });
+  }
+  change('staves', 'scoretab');
+  await until(() => workers.live <= 2, 'Print renderer worker must be released');
   // MIDI can become ready before the worker has replaced resize placeholders.
   document.getElementById('score-dock-maximize').click();
   dock.scrollTop = 0;

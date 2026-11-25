@@ -26,6 +26,11 @@ const FILES = [
   ['@coderline/alphatab/dist/font/Bravura-OFL.txt', 'vendor/alphatab/font/Bravura-OFL.txt'],
 ];
 
+// JUCE's own frontend helper binds the editor-only PDF function without another bridge protocol.
+const juceInterop = path.resolve(ROOT, '../..', 'juce/JUCE/modules/juce_gui_extra/native/typescript/webview-interop/dist/index.js');
+fs.mkdirSync(path.join(DIST, 'vendor/juce'), { recursive: true });
+fs.copyFileSync(juceInterop, path.join(DIST, 'vendor/juce/index.js'));
+
 let copied = 0;
 const missing = [];
 

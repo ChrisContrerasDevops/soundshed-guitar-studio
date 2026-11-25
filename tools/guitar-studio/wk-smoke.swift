@@ -80,6 +80,12 @@ final class Smoke: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNa
                 }
             }
         }
+        if let html = body["pdfHtml"] as? String {
+            try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+            let requested = body["pdfName"] as? String ?? "score-print"
+            let name = ["score-print", "score-tab", "score-score"].contains(requested) ? requested : "score-print"
+            try? html.write(to: output.appendingPathComponent(name + ".html"), atomically: true, encoding: .utf8)
+        }
         if let progress = body["progress"] { print(progress); fflush(stdout) }
         if body["success"] != nil { complete(body) }
     }

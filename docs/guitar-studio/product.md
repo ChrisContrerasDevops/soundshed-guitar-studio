@@ -181,3 +181,20 @@ acento naranja, título con icono, toolbar de archivo/pista/notación/transporte
 Practice Tools (velocidad y A–B) y Track Mixer en dos columnas; papel ancho debajo.
 Agrupar opciones de referencia y navegación secundarias conservando acceso por teclado.
 Adaptar a una columna al reducir ancho, sin duplicar IDs o mover la instancia musical.
+
+
+### Exportar PDF (2026-11-21)
+
+Export PDF en Score guarda la canción completa de la pista visual seleccionada,
+en Tab / Notation / Notation + Tab según el visor. A4 vertical con escala de impresión
+estable (independiente del zoom), saltos entre sistemas, título/metadatos y créditos
+alphaTab. No incluir toolbar, cursor, loop ni selección de reproducción en el papel.
+
+Preparar un render alphaTab temporal sin player/lazy loading y destruirlo al terminar.
+La reproducción y los controles actuales permanecen; el export no sigue velocidad,
+Mute o Solo, porque esos estados de escucha no cambian las notas del documento.
+Guardar mediante diálogo nativo macOS con nombre sugerido seguro, posibilidad de
+cancelar y confirmación del sistema para sobrescribir. Mostrar preparación, éxito,
+cancelación o error recuperable. Una sola exportación a la vez, sin red ni librerías
+nuevas; cerrar/reemplazar durante preparación invalida la solicitud. Otras plataformas
+muestran disponibilidad explícita; no simular un PDF con una descarga no soportada.

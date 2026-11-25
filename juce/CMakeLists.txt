@@ -494,6 +494,11 @@ set(SourceFiles
     "${CMAKE_CURRENT_SOURCE_DIR}/source/PluginEditor.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/source/PluginEditor.cpp"
 )
+if(APPLE AND NOT SSG_MOBILE)
+    list(APPEND SourceFiles "${CMAKE_CURRENT_SOURCE_DIR}/source/editor/ScorePdfExport_mac.mm")
+    set_source_files_properties("${CMAKE_CURRENT_SOURCE_DIR}/source/editor/ScorePdfExport_mac.mm"
+        PROPERTIES COMPILE_FLAGS "-fobjc-arc")
+endif()
 target_sources(SharedCode INTERFACE ${SourceFiles})
 
 target_include_directories(SharedCode INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/source)
