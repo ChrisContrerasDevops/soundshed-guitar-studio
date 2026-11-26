@@ -45,7 +45,7 @@ export function installAudioProbe() {
 }
 
 export async function exerciseAudio({ byId, view, probe, assert, pause, until, send, open, workers }) {
-  const click = (id) => send({ click: `practice-tool-tab-${id}` });
+  const click = (id) => id === 'play' ? send({ click: `practice-tool-tab-${id}` }) : byId(id).click();
   const state = () => view.getScorePlaybackState();
   await until(() => state().ready, `Audio not ready: ${state().error}`);
   assert(!state().playing, 'Opening a score must not autoplay');

@@ -48,6 +48,7 @@ import { parseYouTubeStartSeconds, parseYouTubeVideoId } from "./youtubeUrl.js";
 
 import { bindReadingControls, renderReadingControls } from "./readingControls.js";
 import { bindPlaybackControls, renderPlaybackControls } from "./playbackControls.js";
+import { initializeFretboardPanel, renderFretboardPanel } from "./fretboardPanel.js";
 import { initializeScoreDock } from "./dock.js";
 
 const STAVES_SETTING_KEY = "practiceTool.tabStaves";
@@ -63,6 +64,7 @@ function byId<T extends HTMLElement>(id: string): T | null {
 
 /** The tab section is on screen: the Jam panel, on its Practice Tool section. */
 export function isTabSectionVisible(): boolean {
+  if (document.getElementById("panel-practice")?.classList.contains("active")) return true;
   const dock = document.getElementById("score-dock");
   if (dock && !dock.hidden) {
     return true;
@@ -243,6 +245,7 @@ function renderStage(): void {
 }
 
 export function renderPracticeToolTab(): void {
+  renderFretboardPanel();
   renderToolbar();
   renderSyncBar();
   renderStage();
@@ -422,6 +425,7 @@ export function initializePracticeToolTab(): void {
   onTabStateChange(() => requestTabRender());
   bindDropZone(section);
   bindActions();
+  initializeFretboardPanel();
   bindReadingControls();
   bindPlaybackControls(() => { setSyncEditingOn(false); renderPracticeToolTab(); });
   initializeScoreDock(section, renderPracticeToolTab);

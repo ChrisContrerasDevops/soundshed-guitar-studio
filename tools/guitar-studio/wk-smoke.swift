@@ -10,7 +10,11 @@ final class Resources: NSObject, WKURLSchemeHandler {
         guard let url = task.request.url else { return }
         requested.insert(url.path)
         let file: URL
-        if url.path == "/__audio.js" {
+        if url.path == "/__workspace.js" {
+            file = root.appendingPathComponent("tools/guitar-studio/wk-workspace.mjs")
+        } else if url.path == "/__fretboard.js" {
+            file = root.appendingPathComponent("tools/guitar-studio/wk-fretboard.mjs")
+        } else if url.path == "/__audio.js" {
             file = root.appendingPathComponent("tools/guitar-studio/wk-audio.mjs")
         } else if url.path == "/__smoke.html" || url.path == "/__smoke.js" {
             file = root.appendingPathComponent("tools/guitar-studio/wk-smoke." + (url.path.hasSuffix(".js") ? "mjs" : "html"))
@@ -77,6 +81,14 @@ final class Smoke: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNa
                     DispatchQueue.main.asyncAfter(deadline: .now() + Double(index + 1) * 0.1) {
                     if let event = NSEvent.mouseEvent(with: kind, location: NSPoint(x: point.x + (kind == .leftMouseDown ? 0 : delta ?? 0), y: point.y - (kind == .leftMouseDown ? 0 : deltaY ?? 0)), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: self.window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) { self.window.sendEvent(event) }
                     }
+                }
+            }
+        }
+        if body["captureFretboard"] as? Bool == true {
+            try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+            web.takeSnapshot(with: nil) { image, _ in
+                if let tiff = image?.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) {
+                    try? png.write(to: self.output.appendingPathComponent("wk-fretboard.png"))
                 }
             }
         }

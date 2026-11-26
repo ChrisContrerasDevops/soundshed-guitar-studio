@@ -317,3 +317,57 @@ CSP sin red, y usa NSPrintOperation A4 para PDF paginado. Escribe primero un tem
 verificado con CoreGraphics y después mueve/reemplaza el destino aprobado por el
 usuario. No se aceptan rutas de destino desde JS. Límite 16 MiB, una tarea nativa,
 timeouts y cancelación al cerrar editor; no se modifica el callback DSP.
+
+## Mástil virtual (2026-11-25)
+
+`tab/fretboard.ts` proyecta el modelo a posiciones y dibuja SVG sin audio ni bridge.
+`fretboardSync.ts` adapta la única AlphaTabApi de `tabView.ts`:
+`activeBeatsChanged` refresca durante reproducción; `playerPositionChanged.currentTick`
+resuelve seek/pausa/Stop. `tickCache.findBeat` devuelve el ancla del cursor; se avanza
+por `beatLookup.nextBeat` hasta el slice relativo al `masterBar.start` de esa pasada
+y se reúnen `highlightedBeats` de la pauta afinada seleccionada. No hay conversión
+de segundos por tempo, ni dependencia de NoteOn/Off, volumen o canales silenciados.
+La selección visual cambia el instrumento del mástil, sin cambiar la mezcla MIDI.
+
+`Staff.tuning` va de aguda a grave; `Note.string=1` es la grave. Se muestra
+`row=stringCount-note.string`, `Note.fret` relativo al capo y `realValue` para el
+nombre sonoro; no se infiere digitación MIDI. Se conservan destinos de ligaduras,
+acordes y voces simultáneas del slice. Primera pauta afinada de la pista; instrumentos
+sin afinación muestran aviso. Trastes 0–96 (mínimo dibujado 24); valores no válidos
+se omiten. Bends, slides, armónicos y let-ring conservan posición escrita, sin
+simular envolvente acústica o movimiento continuo.
+
+`fretboardPanel.ts` mantiene el panel singleton debajo de la partitura, altura de
+sesión 140–320 px, resize por puntero/teclado y `ResizeObserver` en el SVG. El mástil
+desplaza internamente en horizontal en ventanas estrechas; el contenedor no desborda.
+El papel conserva al menos 220 px y scroll propio; el dock conserva scroll para
+los controles en ventanas pequeñas. Mostrar/Ocultar, nombres y números usan el
+app-settings store existente (`practiceTool.fretboardVisible/Labels/Frets`).
+Las suscripciones del adaptador se eliminan antes de destruir alphaTab al cerrar
+o cambiar canción. No se cambia JUCE/DSP ni transporte de referencia.
+
+## PRACTICE y límites de layout (2026-11-25)
+
+PRACTICE es un panel principal (`mainPanel: practice`) de la navegación existente,
+no un segundo visor. `navigation.ts` anuncia `mainPanelChanged`; el coordinador
+`tab/dock.ts` mueve la misma sección entre Jam, SCORE y `practice-workspace-content`.
+Al entrar suspende solo la distribución del dock, recuerda si estaba abierto y
+al salir la restaura. Se conserva AlphaTabApi, transporte, mezcla, selección,
+preferencias y workers. El feature flag PracticeTool/build Jam gobierna el acceso;
+restore deshabilitado vuelve a PLAY. Escape vuelve a PLAY. No cambia protocolo.
+
+CSS de `html[data-main-panel=practice]` oculta control bar, signal-path-stage,
+compact-stage-tabs, footer y looper strip sin cambiar su estado/audio. La navegación
+principal queda disponible. Controles/lector/mástil son filas independientes:
+viewport con scroll propio dentro del stage limitado; panel de mástil de altura
+propia; herramientas plegables, summary visible. Scroll exterior solo de respaldo
+cuando la suma de mínimos no cabe. SCORE usa altura intrínseca del stage y contenido
+sin compresión para que el viewport no pinte sobre el mástil. Se elimina el filtro
+de fondo heredado de settings en esta sección transparente.
+
+La captura del usuario reabrió la aceptación visual del mástil: el antiguo smoke
+comparaba stage/hint y no el borde real del papel contra el stage/mástil. La prueba
+actual compara los tres rectángulos, scroll del papel sin mover controles, retorno
+al dock, herramientas expandidas y restore de navegación con la misma instancia.
+El adaptador del mástil retiene el último currentTick notificado: un callback de
+cursor encolado tras seek/wrap no debe volver a leer una posición antigua.

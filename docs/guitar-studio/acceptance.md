@@ -164,3 +164,23 @@ Confirmación visible de overwrite/destinos especiales pendiente.
 GP-PDF-04 cubre sanitización/aborto/limpieza en tests y CSP nativa; no es auditoría
 completa de archivos hostiles. GP-PDF-05 tiene build y suite UI aprobados; conserva
 hardware, fallos heredados y limitaciones detallados en validación.
+
+## Mástil virtual (FB)
+
+| ID | Resultado observable | Evidencia actual |
+| --- | --- | --- |
+| FB-01 | Cuerda/traste y acordes coinciden con el modelo GP; fila aguda arriba; 7 cuerdas, bajo, afinación y capo correctos | GP autoral binario, 7 tests UI/modelo y assertions SVG WK; repertorio amplio pendiente |
+| FB-02 | Avance, pausa, Stop, seek, velocidad y A–B actualizan la misma posición que el cursor; funciona con MIDI silenciado | Unitarios y WKWebView 1200: seek/Stop/50–150 % y dos wraps silenciados aprobados |
+| FB-03 | Cambio de pista/canción y cierre limpian indicadores y suscripciones; percusión/sin cuerdas se explica | UI/modelo y 20 ciclos WKWebView aprobados |
+| FB-04 | Mostrar/Ocultar persiste; etiquetas opcionales; resize por puntero/teclado; normal/maximizado sin recorte horizontal del panel | UI/settings y WebKit 800/1200, puntero/teclado aprobados; reinicio Standalone pendiente |
+| FB-05 | Siguen transporte, PDF, zoom, velocidad, loop, mezcla y volumen; sin cambios DSP/JUCE/backing | 1.508 UI, ARM64 y regresión WK aprobados; confirmación nativa/hardware pendientes, StartupPresetDeferralTests heredado |
+
+## Espacio de práctica dedicado (WS)
+
+| ID | Resultado observable | Evidencia actual |
+| --- | --- | --- |
+| WS-01 | PRACTICE junto a SCORE usa área central completa, sin presets, IN/OUT, cadena ni footer; PLAY restaura su distribución | Navegación productiva y geometría WK 800/1200 aprobadas; confirmación nativa del usuario pendiente |
+| WS-02 | SCORE/PRACTICE/PLAY/JAM mueven la misma sección; pista, posición, reproducción y controles se conservan; no comandos DSP/backing | Identidad DOM, reloj/audio y ausencia de comandos DSP/backing aprobados en WK |
+| WS-03 | Papel y mástil no se pisan al hacer scroll, resize o maximizar; el papel tiene scroll propio y controles accesibles | Rectángulos papel/stage/mástil y capturas aprobados, herramientas abiertas/cerradas |
+| WS-04 | Recall de mainPanel, feature desactivada y Escape/retorno son seguros | Tres pruebas nuevas y recall WK aprobados; protocolo nativo intacto |
+| WS-05 | Build arm64, suite UI y regresión existente continúan; hardware y StartupPresetDeferralTests permanecen identificados | 1.511 UI y WK aprobados; build registrado en validación |

@@ -198,3 +198,38 @@ cancelar y confirmación del sistema para sobrescribir. Mostrar preparación, é
 cancelación o error recuperable. Una sola exportación a la vez, sin red ni librerías
 nuevas; cerrar/reemplazar durante preparación invalida la solicitud. Otras plataformas
 muestran disponibilidad explícita; no simular un PDF con una descarga no soportada.
+
+## Mástil virtual — incremento autorizado 2026-11-25
+
+Score & Tab incorpora un panel SVG debajo de la partitura, plegable y ajustable
+en altura (140–320 px), sin reducir el mínimo legible del papel. El botón Fretboard
+conserva Mostrar/Ocultar en app settings. Los nombres C/D/E o Do/Re/Mi y los números
+de traste son opcionales. El mástil muestra las posiciones escritas de la primera
+pauta con afinación de la pista visual seleccionada; admite afinaciones y número
+de cuerdas del archivo, capo identificado y trastes hasta el máximo escrito
+(mínimo 24, límite defensivo 96). Percusión y pistas sin cuerdas muestran una explicación, sin inventar
+posiciones. No se deducen digitaciones desde alturas MIDI.
+
+La única fuente temporal sigue siendo alphaTab/AlphaSynth 1.9.0: beats activos y
+consulta de tickCache en cambios de posición. Pausa conserva la posición; Stop
+muestra la posición de reinicio (A cuando el loop está activo). Los indicadores
+representan la digitación del beat de la partitura, no una detección acústica ni
+una simulación continua de bends, slides o colas de reverberación. Mute/Solo y el
+volumen no condicionan el mástil. No se añaden motores, mensajes nativos ni DSP.
+
+## Espacio PRACTICE — corrección de usabilidad 2026-11-25
+
+La captura del usuario demuestra que la navegación en el dock es incómoda y que
+el papel puede tapar el mástil. Se añade PRACTICE junto a SCORE: pantalla dedicada
+a Guitar Pro con todo el espacio bajo la navegación, sin control bar de presets/I/O,
+cadena, footer ni looper strip. Solo cambia visibilidad; guitarra, presets y backing
+conservan su estado. PLAY vuelve a mostrar los controles; SCORE conserva el dock.
+Se mueve el mismo DOM/API, sin recargar canción ni crear otro sintetizador.
+
+En PRACTICE, toolbar/transporte y navegación permanecen fuera del scroll del papel;
+mástil debajo con altura propia. Las herramientas de práctica/mezclador son plegables
+y se abren bajo demanda (plegadas al primer acceso), con summary siempre accesible.
+Si la ventana es demasiado baja o se expanden todos los controles, el contenedor
+permite scroll de respaldo; nunca superpone papel y mástil. En SCORE también se
+corrige el tamaño de la fila del papel. Se conserva el estado del dock al volver
+de PRACTICE y se respeta el feature flag existente.

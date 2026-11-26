@@ -7,6 +7,8 @@ export function initializeScoreDock(section: HTMLElement, onShown: () => void): 
   const button = document.getElementById("score-dock-toggle");
   const dock = document.getElementById("score-dock");
   const host = document.getElementById("score-dock-content");
+  const practiceButton = document.getElementById("practice-workspace-toggle");
+  const practiceHost = document.getElementById("practice-workspace-content");
   const main = document.querySelector<HTMLElement>(".main-content");
   if (!button || !dock || !host || !main) {
     return;
@@ -14,7 +16,10 @@ export function initializeScoreDock(section: HTMLElement, onShown: () => void): 
   const updateLayout = initializeScoreDockLayout(main, dock);
   const home = document.createComment("Practice Tool score location");
   section.before(home);
-  const show = (open: boolean) => {
+  let inPractice = false;
+  let previousDockOpen = false;
+  let visitedPractice = false;
+  const show = (open: boolean, focus = true) => {
     if (open) {
       host.appendChild(section);
     } else {
@@ -26,18 +31,44 @@ export function initializeScoreDock(section: HTMLElement, onShown: () => void): 
     updateLayout();
     if (open) {
       onShown();
-      document.getElementById("practice-tool-tab-open")?.focus();
+      if (focus) document.getElementById("practice-tool-tab-open")?.focus();
+    }
+  };
+  const returnToPlay = () => document.querySelector<HTMLButtonElement>('.nav-tab[data-panel="visualizer"]')?.click();
+  const syncWorkspace = () => {
+    const active = document.documentElement.dataset.mainPanel === "practice" && available();
+    if (active && !inPractice && practiceHost) {
+      previousDockOpen = !dock.hidden;
+      inPractice = true;
+      practiceHost.appendChild(section);
+      dock.hidden = true;
+      main.classList.remove("has-score-dock");
+      button.setAttribute("aria-expanded", "false");
+      updateLayout();
+      if (!visitedPractice) {
+        const tools = document.getElementById("practice-tool-tab-practice-options") as HTMLDetailsElement | null;
+        if (tools) tools.open = false;
+        visitedPractice = true;
+      }
+      onShown();
+    } else if (!active && inPractice) {
+      inPractice = false;
+      show(previousDockOpen, false);
+      onShown();
     }
   };
   const available = () => isJamEnabled() && isFeatureEnabled(Features.PracticeTool);
   const refresh = () => {
     button.hidden = !available();
+    if (practiceButton) practiceButton.hidden = !available();
+    if (!available() && inPractice) returnToPlay();
     if (!available() && !dock.hidden) {
       show(false);
     }
   };
   button.addEventListener("click", () => {
     if (available()) {
+      if (inPractice) { returnToPlay(); show(true); return; }
       show(dock.hidden);
     }
   });
@@ -52,6 +83,13 @@ export function initializeScoreDock(section: HTMLElement, onShown: () => void): 
       button.focus();
     }
   });
+  document.getElementById("panel-practice")?.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !event.defaultPrevented) {
+      event.stopPropagation(); returnToPlay(); practiceButton?.focus();
+    }
+  });
+  window.addEventListener("mainPanelChanged", syncWorkspace);
   document.addEventListener(FEATURE_FLAGS_CHANGED_EVENT, refresh);
   refresh();
+  syncWorkspace();
 }

@@ -4,11 +4,11 @@ Fase 0, iniciada el 17 de noviembre de 2026; revalidación técnica el 18. Base:
 `a9f4fec1123d51218e090decaceec44c455740b5`. Esta documentación describe el proyecto
 derivado; la referencia técnica upstream se conserva en el resto de `docs/`.
 
-**Estado al 2026-11-25:** Export PDF añadido en macOS para guardar la pista y vista
-seleccionadas como PDF A4, conservando el rediseño y las herramientas de práctica.
-Build arm64 y 1.501 tests UI aprobados; generación nativa de PDFs reales y preparación
-WebKit comprobadas. El usuario confirmó el guardado y visualización del PDF. Continuidad de guitarra
-con hardware y casos de overwrite/destinos especiales siguen pendientes. Evidencia en [validación](validation.md).
+**Estado al 2026-11-25:** PRACTICE añade una vista dedicada a Guitar Pro junto a
+SCORE, sin cabecera de presets/I/O/cadena ni footer. Misma sesión de alphaTab;
+partitura y mástil separados, herramientas plegables y navegación con reproducción
+conservada. 1.511 pruebas UI y WebKit 800/1200 aprobados. Se mantienen los pendientes
+de hardware/MVP anteriores; [validación](validation.md) registra evidencia y límites.
 
 | Fuente única | Contenido |
 | --- | --- |

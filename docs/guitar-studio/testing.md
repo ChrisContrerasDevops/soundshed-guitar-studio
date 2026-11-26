@@ -260,3 +260,42 @@ los casos de reproducción anteriores. La exportación nativa debe producir un P
 real y revisar sus páginas renderizadas; texto extraído o byte header no basta.
 Probar cancelación del guardado, overwrite aprobado y destino sin permiso; no
 interpretar cancelar como error ni interrumpir la guitarra.
+
+## Mástil virtual
+
+`fretboard.test.ts` carga GP7 binario real autoral (no alphaTex renombrado):
+7 cuerdas, capo 2, acorde, bajo y silencios. Cubre proyección/orientación, afinación
+alternativa/bajo de cinco, notas ligadas y no válidas, instrumentos sin diapasón,
+etiquetas seguras, slices entre voces, eventos seek/Stop, selección independiente
+de Mute y eliminación de suscripciones. Prueba además preferencias recibidas del
+store y resize de teclado. `scoreView.test.ts` mantiene los casos de carga
+concurrente/error tardío con los eventos reales añadidos al doble de alphaTab.
+
+`tools/guitar-studio/wk-fretboard.mjs`, llamado por el smoke WK existente, comprueba
+SVG de acorde/cuerdas/capo, cambio a bajo, etiquetas, ocultar/restaurar, resize de
+teclado y puntero nativo, posición seek detenida, pausa, Stop, 150/50 %, dos vueltas
+A–B con MIDI general y pista silenciados, cierre y geometría sin solapamiento.
+El smoke conserva las pruebas anteriores de PCM/volumen/mezcla/cursores, formatos
+GP3–8, 20 ciclos, recuperación SoundFont y preparación PDF durante reproducción.
+
+Pendiente manual: confirmar comodidad/lectura con partituras reales largas,
+preferencia al reiniciar el Standalone y guitarra NAM+IR+FX con hardware durante
+resize/loops/cambio de pista. El harness usa WebKit/AlphaSynth reales y bridge
+simulado; no certifica continuidad física de guitarra ni presupuesto de CPU.
+
+## Navegación PRACTICE
+
+`practiceWorkspace.test.ts` usa la navegación real con colaboradores simulados
+para probar movimiento/identidad DOM, dock previo abierto/cerrado, SCORE desde
+PRACTICE, Escape, recall, herramientas desplegadas y feature desactivada.
+`wk-workspace.mjs` usa navegación productiva en WebKit y cambia de vista mientras
+AlphaSynth reproduce; compara shell visible/oculto y restaurado, identidad del
+surface y reloj, papel dentro del stage y por encima del mástil, scroll propio,
+herramientas abiertas/cerradas y restore. El host incluye franjas shell de prueba
+para medir el espacio recuperado; no simula audio de guitarra.
+
+No exigir SVG mientras el papel está fuera de pantalla: alphaTab usa render
+diferido. Llevarlo a la vista y esperar SVG, manteniendo esa configuración productiva.
+Solo Play requiere gesto nativo para AudioContext; Pause/Stop se ejercitan con
+click DOM en sus controles reales para evitar fallos por foco de ventana del host.
+Conservar fallos intermedios y evidencia final por separado.

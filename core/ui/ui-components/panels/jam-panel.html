@@ -313,7 +313,7 @@
                       <span id="practice-tool-tab-audio-status" class="score-audio-status" role="status"></span>
                     </div>
                     <details id="practice-tool-tab-practice-options" class="score-workspace" open hidden>
-                      <summary>Practice workspace</summary>
+                      <summary>Practice Tools &amp; Track Mixer</summary>
                       <fieldset id="practice-tool-tab-practice" class="score-practice" hidden disabled>
                         <legend class="score-visually-hidden">Guitar Pro practice</legend>
                         <section class="score-practice-card" aria-label="Practice Tools">
@@ -343,6 +343,7 @@
                       </fieldset>
                     </details>
                     <div class="score-viewbar">
+                      <button id="score-fretboard-toggle" type="button" class="secondary" aria-controls="score-fretboard-panel" aria-expanded="true" aria-pressed="true">Fretboard</button>
                     <div class="practice-tool-tab-toolbar" id="practice-tool-tab-reading" aria-label="Score navigation" hidden>
                       <button id="practice-tool-tab-previous" type="button" aria-label="Previous bar">←</button>
                       <label for="practice-tool-tab-bar" class="practice-tool-tab-label">Bar</label>
@@ -388,6 +389,16 @@
                         <div class="practice-tool-tab-surface" id="practice-tool-tab-surface"></div>
                       </div>
                     </div>
+                    <section id="score-fretboard-panel" class="score-fretboard-panel" aria-label="Virtual fretboard">
+                      <div class="score-fretboard-header">
+                        <h3>Fretboard <span id="score-fretboard-instrument"></span></h3>
+                        <label>Note names <select id="score-fretboard-labels"><option value="none">Off</option><option value="letters">C D E</option><option value="solfege">Do Re Mi</option></select></label>
+                        <label><input id="score-fretboard-frets" type="checkbox" checked /> Fret numbers</label>
+                        <button id="score-fretboard-hide" type="button" class="secondary" aria-label="Hide fretboard">Hide</button>
+                      </div>
+                      <div id="score-fretboard-view" class="score-fretboard-view"></div>
+                      <div id="score-fretboard-resize" class="score-fretboard-resize" role="separator" aria-label="Fretboard height" aria-controls="score-fretboard-view" aria-orientation="horizontal" aria-valuemin="140" aria-valuemax="320" aria-valuenow="190" tabindex="0"></div>
+                    </section>
                     <div class="settings-hint practice-tool-tab-hint" id="practice-tool-tab-hint"></div>
                   </div>
 

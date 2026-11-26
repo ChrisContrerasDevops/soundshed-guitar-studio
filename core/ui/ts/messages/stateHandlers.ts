@@ -1,3 +1,4 @@
+import { renderFretboardPanel } from "../practiceTool/tab/fretboardPanel.js";
 import { renderPlaybackControls } from "../practiceTool/tab/playbackControls.js";
 /**
  * The big periodic state message, and the host-level settings that arrive
@@ -91,6 +92,7 @@ export function onState(payload: IncomingPayload): void {
   const appSettings = (payload as { appSettings?: Record<string, unknown> }).appSettings;
   if (appSettings) {
     replaceAppSettings(appSettings as AppSettings);
+    renderFretboardPanel();
     renderPlaybackControls();
     applyDensityAppSettings(appSettings);
     applyStoredDemoAudioSelection();
@@ -288,6 +290,7 @@ export function onAppSettingChanged(payload: IncomingPayload): void {
   const change = payload as { key?: unknown; value?: AppSettingValue };
   if (typeof change.key === "string" && change.key) {
     recordAppSetting(change.key, change.value ?? null);
+    if (change.key.startsWith("practiceTool.fretboard")) renderFretboardPanel();
     if (change.key === "practiceTool.scoreVolume" || change.key === "practiceTool.scoreMuted") renderPlaybackControls();
   }
 }

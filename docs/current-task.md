@@ -1,42 +1,51 @@
-# Tarea actual — Exportar PDF en Score & Tab
+# Tarea actual — Pestaña PRACTICE y corrección de layout
 
-**Estado al 2026-11-25:** opción Export PDF implementada en macOS. UI 179 archivos /
-1.501 pruebas aprobados; preparación WebKit durante reproducción y PDF A4 real de
-una/tres páginas comprobados. [Validación](guitar-studio/validation.md) conserva
-comandos, resultados y límites. El trabajo empezó el 21; se mantiene ese nombre de
-caché. HEAD observado al cierre: `52e836c4788782da21042a35b4af5da9da9c8f09`.
-Sin commits/push, cambios DSP, nuevos paquetes o configuraciones globales.
+**Estado al 2026-11-25: implementado y validado automáticamente.** El usuario
+reabrió la aceptación visual del mástil con una captura de papel superpuesto y
+navegación incómoda. Se especificó WS-01…05 antes del cambio; base HEAD
+`c7bea13afcc2dcb4dd311bfba6ef7b1dda2e5f57`, conservando el trabajo previo sin commit.
 
 ## Resultado
 
-Export PDF guarda toda la canción de la pista y vista seleccionadas (Tab, Notation
-o Notation + Tab), con escala de impresión estable y no el zoom de pantalla.
-Un renderer temporal alphaTab sin audio/lazy genera SVG completos y fuente embebida;
-se destruye al terminar. El helper del editor usa NSSavePanel y WKWebView/AppKit
-para paginar y guardar A4. El destino lo elige el usuario; no viene de JavaScript.
-Se muestran preparación, éxito, cancelación y error. Otras plataformas indican
-que PDF está disponible en la aplicación macOS. El transporte y mezcla no cambian.
+PRACTICE junto a SCORE ocupa el área bajo navegación, sin presets/I/O, cadena ni
+footer. Mueve la misma sección y AlphaTabApi; no recarga canción ni modifica DSP,
+JUCE, presets o transportes. Mantiene reloj y reproducción al cambiar vistas. PLAY
+restaura controles del amplificador; SCORE conserva su dock y distribución previa.
+Las herramientas/mezclador son plegables, cerradas solo al primer acceso. Partitura
+con scroll propio, mástil con fila/altura independiente; viewport y stage ya no se
+superponen. El dock usa tamaño intrínseco y la sección elimina filtro transparente
+heredado para no perder el render diferido. El mástil conserva el tick notificado
+ante callbacks de cursor tardíos tras seek/wrap. No hay nuevas dependencias.
 
-Se conserva el rediseño confirmado por el usuario: borde naranja, toolbar unificada,
-Practice Tools/Track Mixer, papel ancho, panel inferior y Maximize/Restore. Siguen
-velocidad, loop y Mute/Solo, volumen general, navegación y zoom anteriores.
+## Evidencia
+
+UI **181 archivos / 1.511 pruebas aprobados** con
+`VITEST_MAX_WORKERS=4 npm --prefix core/ui run verify`; límite local al proceso para
+resolver ocho timeouts de arranque de workers en una corrida sin límite. No se
+omitieron tests. WKWebView **800 y 1200** aprobados: navegación productiva, mismo
+surface/reloj durante reproducción, shell restaurado, scroll sin mover toolbar o
+mástil, geometría sin superposición y herramientas abiertas/cerradas. Se conservan
+GP3–8, 20 ciclos, velocidad, dos wraps A–B silenciados, mezcla/volumen y PDF durante
+reproducción. Capturas inspeccionadas y logs en
+[validación](guitar-studio/validation.md). Revisión de arquitectura sin bloqueantes.
+
+Build **Release ARM64 aprobado**, seis recursos del bundle comparados con la UI.
+App exacta del repositorio reabierta, PID **14278**, con registro en
+`.cache/practice-workspace-2026-11-25/standalone-launch.log`. Sin commits/push,
+instalaciones ni modificaciones de configuración global.
 
 ## Siguiente comprobación concreta
 
-En la build arm64 abierta: SCORE → abrir canción → seleccionar pista/vista →
-Export PDF → elegir destino → abrir PDF. Verificar también cancelar y sobrescribir
-un PDF de prueba propio con confirmación del sistema. El harness nativo ejercita
-el helper real y simula solo la elección del destino. El usuario confirmó el
-2026-11-25 que el diálogo abre, guarda y el PDF se ve bien. Queda comprobar overwrite
-visible con un PDF de prueba y destinos especiales.
+En la build abierta, pulsar **PRACTICE** a la derecha de SCORE y abrir una canción
+propia. Confirmar lectura/scroll y mástil separados; volver a SCORE/PLAY para ver
+amplificador, sin perder canción ni reproducción. La confirmación visual del usuario
+de esta distribución está pendiente; el harness usa WebKit/AlphaSynth reales con
+bridge y franjas shell simulados. Verificar también recall después de reiniciar.
 
-Se conservan los pendientes anteriores: guitarra/interfaz NAM+IR+FX durante uso de
-partitura/exportación, frecuencias/buffers, CPU/latencia, archivos grandes, matriz
-manual de importación/recall, arranque sin red y preferencias tras reinicio. No había
-hardware disponible en la última confirmación. StartupPresetDeferralTests sigue
-heredado. La causa histórica de la ventana negra no se aisló.
-
-Antes de distribuir revisar procedencia de SONiVOX, marca/servicios y obligaciones
-correspondientes. No añadir edición, grabación o sincronización nueva ni corregir
-deuda ajena sin encargo. No realizar commits/push ni cerrar criterios manuales por
-inferencia. Arquitectura y criterios están enlazados desde el índice SDD.
+Se conservan los pendientes MVP/hardware de [aceptación](guitar-studio/acceptance.md):
+guitarra/interfaz NAM+IR+FX, frecuencias/buffers, CPU/latencia, archivos grandes,
+importación/recall y arranque sin red. StartupPresetDeferralTests sigue heredado;
+core selectivo anterior de hoy 2/3. No se repitió A/B ni se cambió el motor para
+resolverlo. PDF guardado ya confirmado; overwrite/destinos especiales pendientes.
+Revisión SONiVOX/marca/licencias antes de distribuir. No cerrar criterios manuales
+por inferencia ni añadir edición/grabación u otras funciones sin encargo.

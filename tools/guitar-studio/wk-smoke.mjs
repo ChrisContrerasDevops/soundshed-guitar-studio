@@ -1,3 +1,5 @@
+import { exerciseWorkspace } from "/__workspace.js";
+import { exerciseFretboard } from "/__fretboard.js";
 import { installAudioProbe, exerciseAudio } from "/__audio.js";
 const audioProbe = installAudioProbe();
 // Exercises production modules in WKWebView, with explicit simulated native replies.
@@ -36,7 +38,7 @@ try {
   const jam = dom(await read("/ui-components/panels/jam-panel.html"));
   document.getElementById("jam-section-panel-practice-tool").append(jam.getElementById("practice-tool-tab-section"));
   const main = dom(await read("/ui-components/main-content.html"));
-  document.querySelector("main").append(main.getElementById("score-dock-separator"), main.getElementById("score-dock"));
+  document.querySelector("main").append(main.getElementById("panel-practice"), main.getElementById("score-dock-separator"), main.getElementById("score-dock"));
   const messages = [];
   window.IPlugSendMsg = (json) => messages.push(JSON.parse(json));
   const panel = await import("/dist/practiceTool/tab/panel.js");
@@ -105,6 +107,9 @@ try {
   assert(Math.abs(dock.getBoundingClientRect().height - splitHeight) < 2, 'Restore keeps chosen height');
   const audio = new URLSearchParams(location.search).has("audio")
     ? await exerciseAudio({ byId, view, probe: audioProbe, assert, pause, until, send, open, workers }) : audioProbe.snapshot();
+  const fretboard = await exerciseFretboard({ byId, view, assert, pause, until, send, open, audio: new URLSearchParams(location.search).has("audio") });
+  await open("reading-exercise.gp");
+  await until(() => view.getScorePlaybackState().ready, "Ready after fretboard tests");
   assert(!messages.some((m) => ["setPracticeToolTransport", "seekPracticeToolFile", "setParameter", "loadPreset"].includes(m.type)), "Score audio must not send native audio/transport messages");
   send({ click: 'practice-tool-tab-play' });
   await until(() => view.getScorePlaybackState().playing && view.getScorePlaybackState().position > 300, 'Play before PDF export');
@@ -116,7 +121,7 @@ try {
   assert(view.getScorePlaybackState().loaded && view.getScorePlaybackState().mode === beforePdf.mode, 'PDF preparation must preserve score/player');
   send({ pdfHtml: pdf.html });
   await until(() => view.getScorePlaybackState().playing && view.getScorePlaybackState().position > beforePdf.position + 100, 'PDF preparation must preserve live playback');
-  send({ click: 'practice-tool-tab-stop' });
+  byId('stop').click();
   await until(() => !view.getScorePlaybackState().playing, 'Stop after PDF export');
   for (const profile of ['tab', 'score']) {
     change('staves', profile); await pause(400);
@@ -128,11 +133,14 @@ try {
   // MIDI can become ready before the worker has replaced resize placeholders.
   document.getElementById('score-dock-maximize').click();
   dock.scrollTop = 0;
-  await pause(1500);
+  byId('viewport').scrollIntoView({ block: 'center' });
+  await until(() => { byId('viewport').scrollIntoView({ block: 'center' }); return surface.querySelector('svg'); }, 'Visible score after dock resize');
+  await pause(500);
   assert(surface.querySelector('svg') && byId('viewport').clientHeight >= 180, 'Maximized score viewport');
   assert(byId('stage').getBoundingClientRect().bottom <= byId('hint').getBoundingClientRect().top + 2, 'Score stage must not overlap hint');
+  const workspace = await exerciseWorkspace({ view, byId, assert, pause, until, send, messages, open });
   const remoteResources = performance.getEntriesByType("resource").filter((entry) => /^https?:/.test(entry.name)).map((entry) => entry.name);
   assert(remoteResources.length === 0, "Local score viewing must not fetch remote resources");
   assert(document.documentElement.scrollWidth <= innerWidth, "Dock must fit the window width");
-  send({ success: true, results, cycles: 20, workers, audio, width: innerWidth, remoteResources, checks: ["native request emitted", "SVG per fixture", "tracks", "three stave profiles", "zoom", "bar scroll", "dock identity", "invalid-file recovery", "workers released on close", "no audio/transport messages"] });
+  send({ success: true, results, cycles: 20, workers, audio, fretboard, workspace, width: innerWidth, remoteResources, checks: ["native request emitted", "SVG per fixture", "tracks", "three stave profiles", "zoom", "bar scroll", "dock identity", "invalid-file recovery", "workers released on close", "no audio/transport messages"] });
 } catch (error) { send({ success: false, error: String(error), layout: ["score-dock", "practice-tool-tab-viewport", "practice-tool-tab-surface"].map(id => { const el=document.getElementById(id); return { id, rect: el?.getBoundingClientRect().toJSON(), scrollTop: el?.scrollTop, html: el?.innerHTML.slice(-600) }; }), results, audio: audioProbe.snapshot() }); }

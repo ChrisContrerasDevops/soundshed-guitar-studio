@@ -1,5 +1,86 @@
 # Validación de Guitar Studio
 
+## Pestaña PRACTICE y navegación — 2026-11-25
+
+La captura posterior del usuario reabrió la aceptación visual del mástil: el papel
+podía sobrepasar su fila y la cabecera del amplificador ocupaba demasiado espacio.
+La comprobación geométrica anterior era insuficiente; se añadió comparación directa
+papel/stage/mástil y navegación productiva. Evidencia local:
+`.cache/practice-workspace-2026-11-25/`. Sin commits/push ni cambios DSP/JUCE,
+transporte backing, paquetes o configuraciones globales.
+
+| Validación | Resultado |
+| --- | --- |
+| UI verify | **181 archivos / 1.511 tests aprobados** frente a 180/1.508, incluidos tres casos nuevos de navegación real/coordinación (`ui-verify-bounded.log`) |
+| Comando reproducible | `VITEST_MAX_WORKERS=4 npm --prefix core/ui run verify`; limitación solo de este proceso, sin cambiar configuración del proyecto o Mac |
+| WebKit 800 | **Aprobado**, `wk-800-final/wk-report.json`; PRACTICE recupera área central, toolbar/mástil quietos al hacer scroll en el papel, herramientas abiertas/cerradas, retorno SCORE/PLAY y recall |
+| WebKit 1200 + audio | **Aprobado**, `wk-1200-final/`: navegación durante reproducción conserva surface y reloj; shell se restaura; 2 wraps A–B silenciados, seek, velocidad, mezcla, volumen y preparación PDF siguen pasando |
+| Geometría/capturas | `wk-800-final/wk-score.png` y `wk-1200-final/wk-score.png` inspeccionados: sin presets/I/O/cadena/footer, filas sin superposición; papel de 262/297 px en host de 850 px alto con aviso de prueba adicional |
+| Build final | `npm --prefix core/ui run build` y build Standalone Release **ARM64 aprobados** (`ui-build-final.log`, `build-arm64-final.log`); seis assets idénticos (`bundle-check.json`) |
+| Ejecución | App exacta del repositorio abierta, **PID 14278** (`standalone-launch.log`); confirmación visual del usuario pendiente |
+| Revisión | Agente de arquitectura/layout sin bloqueantes; misma AlphaTabApi, sección única y feature flag conservado |
+
+Se preservan las corridas fallidas. Un wrap mostró un callback de cursor tardío:
+el adaptador ahora conserva el currentTick notificado en vez de releer el getter;
+prueba específica añadida al caso de sync existente. La prueba con contenedor
+comprimido/filtro de settings detectó papel vacío; contenido intrínseco del dock
+y eliminación del filtro transparente corrigieron el render diferido. Se espera
+SVG solo cuando el viewport está visible, manteniendo lazy rendering del producto.
+Otros fallos del host fueron clicks nativos con ventana sin foco; Pause/Stop y el
+cambio de navegación se ejercitan en controles DOM reales tras desbloquear WebAudio
+con Play nativo. La corrida final pasa. Una corrida UI con paralelismo por defecto
+agotó ocho workers (timeout de arranque); la repetición acotada aprobó todos los
+archivos/tests sin cambiar dependencias ni omitir pruebas.
+
+El fallo heredado StartupPresetDeferralTests y la evidencia core selectiva 2/3 de
+hoy siguen identificados en el incremento anterior; no se volvió a modificar o
+compilar el DSP para esta navegación. No se repitió A/B offline. Continúan pendientes
+hardware de guitarra/interfaz, CPU/latencia, matrices MVP y preferencias tras reinicio.
+
+
+## Mástil virtual — 2026-11-25
+
+Base observada `c7bea13afcc2dcb4dd311bfba6ef7b1dda2e5f57`; especificación FB-01…05
+antes de código. Revisión especializada de API/modelo y código sin hallazgos
+bloqueantes. No se modificaron DSP/JUCE, presets, backing, versiones ni lockfiles;
+sin commits/push. Evidencia local: `.cache/fretboard-2026-11-25/`.
+
+| Validación | Resultado / evidencia |
+| --- | --- |
+| `npm --prefix core/ui run build` y `run verify` | **180 archivos / 1.508 tests aprobados**, frente a 179/1.501; tipos, lint, ciclos, protocolo, estado, tamaños UI y estilos aprobados (`ui-build.log`, `ui-verify.log`) |
+| Modelo/UI del mástil | **7 pruebas nuevas** con GP binario real, cuerda grave/aguda, acorde, capo, bajo 4/5, afinación alternativa, ligaduras, silencios, notas inválidas, percusión, slices/seek/mute, lifecycle, etiquetas y preferencias |
+| WebKit a 1200 px + AlphaSynth | **Aprobado** (`wk-1200-final/wk-report.json`): notas/cuerdas/trastes exactos, seek en pausa, 150/50 %, Stop normal/en A, dos wraps A–B con MIDI general y pista silenciados; resize nativo/teclado y etiquetas |
+| Regresión WK existente | GP3–8, 20 aperturas/cierres, volumen/Mute, Mute/Solo, cursor, errores SoundFont/recuperación, referencia independiente y preparación PDF durante audio: **aprobados**; AudioWorklet activo, PCM pico 0,33645, sin ScriptProcessor ni peticiones remotas |
+| Recursos WK | Al cierre de la serie, 2 workers del último visor; pico 3 durante relevo; los anteriores se liberan. Son estados del harness aislado, sin DSP de guitarra |
+| WebKit a 800 px | **Aprobado** (`wk-800/`): panel sin solapamiento/desborde, desplazamiento horizontal interno, normal/maximizado, resize y controles; esta corrida no ejecuta el bloque de comprobaciones PCM |
+| Capturas inspeccionadas | `wk-800/wk-fretboard.png` y `wk-1200-final/wk-fretboard.png`: partitura y mástil alineados, siete cuerdas/capo y posiciones visibles |
+| Build Standalone Release | **ARM64 aprobado** (`build-arm64.log`); `lipo` confirma arm64 y siete recursos del bundle idénticos a UI compilada (`bundle-check.json`) |
+| Ejecución Standalone | NSWorkspace abrió la app exacta del repositorio, PID 11310 (`standalone-launch.log`). Confirmación visual/interacción del usuario pendiente; el harness no reemplaza ese recorrido nativo |
+| CTest Debug selectivo | **2/3**: PracticeTabMessagesTests y PracticeToolCrossfadeTests pasan. **StartupPresetDeferralTests sigue fallando, heredado** (`ctest.log`), sin cambios de audio para corregirlo |
+| Herramientas de regresión de audio | `node --test tools/audio-ab/analysis.test.mjs tools/audio-ab/perf.test.mjs`: **18/18** (`audio-tools.log`); comprueba herramientas, no hardware ni una nueva captura A/B |
+
+Comandos WK: compilar `tools/guitar-studio/wk-smoke.swift` con `xcrun swiftc`,
+frameworks AppKit/WebKit y module cache local existente; ejecutar
+`.cache/fretboard-2026-11-25/wk-smoke "$PWD" "$PWD/.cache/fretboard-2026-11-25/wk-1200-final" 1200 audio`
+y equivalente `800` sin `audio`. Los clicks/drag van a su ventana de prueba;
+bridge nativo simulado. No se cambiaron permisos ni configuración global.
+
+Fixture autoral: `fretboard-exercise.gp`, SHA256
+`028439b9457433323e84af3ad63e6a935fa2367c0e40c8c8c1ed71eb661f0824`.
+Generador y procedencia en `core/ui/tests/fixtures/guitar-studio/README.md`.
+Las primeras corridas detectaron dobles del visor sin los nuevos eventos; se
+actualizaron y la suite final pasa. No se añadieron dependencias canvas para jsdom:
+el render verdadero se comprueba en WebKit, no en el DOM simulado.
+
+**Límites y pendientes:** digitación por beat, sin envolvente acústica exacta de
+let-ring/bends/rasgueos; primera pauta afinada y trastes 0–96. Verificar en Standalone
+la preferencia tras reiniciar, lectura con repertorio largo y comodidad de resize.
+Guitarra/interfaz real NAM+IR+FX, frecuencias/buffers, CPU/latencia y pendientes MVP
+anteriores siguen abiertos. A/B offline histórico 21/21 permanece como evidencia
+anterior, no se presenta como repetido. La causa histórica de ventana negra no se
+ha aislado. Mantener pendientes de distribución/SONiVOX y PDF overwrite/destinos.
+
+
 
 
 ## Export PDF — iniciado 2026-11-21, cierre 2026-11-25

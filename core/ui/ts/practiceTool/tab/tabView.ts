@@ -19,6 +19,8 @@ import { canExportScorePdf, prepareScorePdf, saveScorePdf } from "./pdfExport.js
 import type { AlphaTabApi, model, synth } from "@coderline/alphatab";
 import type { PracticeToolTabSyncPoint } from "../types.js";
 import { type AlphaTabNamespace, alphaTabVendorUrl, loadAlphaTab } from "./alphaTabLoader.js";
+import { FretboardSync } from "./fretboardSync.js";
+import { updateFretboard } from "./fretboardPanel.js";
 import { ScorePractice } from "./scorePractice.js";
 import { ScorePlayer, type ScorePlayerState } from "./scorePlayer.js";
 import type { ReferenceSource } from "./reference.js";
@@ -65,6 +67,7 @@ let playbackMode: PlaybackMode = "score";
 let modeChosen = false;
 let scorePlayer: ScorePlayer | null = null;
 let scorePractice: ScorePractice | null = null;
+let fretboard: FretboardSync | null = null;
 let pdfAbort: AbortController | null = null;
 let pdfBusy = false;
 let pdfStatus = "";
@@ -253,6 +256,7 @@ async function ensureApi(generation: number): Promise<AlphaTabApi | null> {
     },
   });
   api = created;
+  fretboard = new FretboardSync(created, updateFretboard);
   if (playbackMode === "score") scorePlayer = new ScorePlayer(created, () => callbacks?.onPlaybackChanged?.(), at.synth.PlayerState.Playing);
 
   created.scoreLoaded.on((score) => {
@@ -264,6 +268,7 @@ async function ensureApi(generation: number): Promise<AlphaTabApi | null> {
     if (pendingTrackIndex >= score.tracks.length && score.tracks[0]) {
       created.renderTracks([score.tracks[0]]);
     }
+    fretboard?.selectTrack(score.tracks[pendingTrackIndex] ?? score.tracks[0]);
     scorePractice?.dispose();
     scorePractice = new ScorePractice(created, () => callbacks?.onPlaybackChanged?.());
     callbacks?.onScoreLoaded(score.tracks.map((track) => track.name || `Track ${track.index + 1}`), score.title);
@@ -274,6 +279,7 @@ async function ensureApi(generation: number): Promise<AlphaTabApi | null> {
     // has returned, so the points pushed here are the ones that stay.
     queueMicrotask(() => {
       if (api === created) {
+        fretboard?.refresh();
         callbacks?.onTimingReady();
         pushPosition();
       }
@@ -286,6 +292,7 @@ async function ensureApi(generation: number): Promise<AlphaTabApi | null> {
       return;
     }
     drawMarkers();
+    fretboard?.refresh();
     scorePractice?.refreshHighlight();
     scrollToBar();
     callbacks?.onRendered();
@@ -363,6 +370,8 @@ export async function openScore(bytes: Uint8Array, trackIndex: number): Promise<
 }
 
 export function closeScore(): void {
+  fretboard?.dispose();
+  fretboard = null;
   pdfAbort?.abort();
   pdfStatus = "";
   scorePractice?.dispose();
@@ -391,6 +400,7 @@ export function hasScore(): boolean {
 export function showTrack(trackIndex: number): void {
   const track = api?.score?.tracks[trackIndex];
   if (api && track) {
+    fretboard?.selectTrack(track);
     api.renderTracks([track]);
   }
 }

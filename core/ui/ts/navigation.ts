@@ -123,6 +123,9 @@ export function switchMainPanel(panelId: string): void {
     if (normalizedPanelId === "jam" && (!isJamEnabled() || !isJamExperienceEnabled())) {
       return "visualizer";
     }
+    if (normalizedPanelId === "practice" && (!isJamEnabled() || !isFeatureEnabled(Features.PracticeTool))) {
+      return "visualizer";
+    }
     if (normalizedPanelId === "sharing" && !isFeatureEnabled(Features.ToneSharing)) {
       return "visualizer";
     }
@@ -138,6 +141,8 @@ export function switchMainPanel(panelId: string): void {
   panelSwitchButtons.forEach((btn) => {
     const btnPanel = (btn as HTMLElement).dataset.panel;
     btn.classList.toggle("active", btnPanel === effectivePanelId);
+    if (btnPanel === effectivePanelId) btn.setAttribute("aria-current", "page");
+    else btn.removeAttribute("aria-current");
   });
 
   mainTabPanels.forEach((panel) => {
@@ -148,7 +153,7 @@ export function switchMainPanel(panelId: string): void {
   // Hide signal path bar for full-height panels (everything except visualizer)
   const signalPathBar = document.getElementById("signal-path-bar");
   const mainContent = document.querySelector(".main-content") as HTMLElement | null;
-  const fullHeightPanels = ["jam", "settings", "sharing", "advanced", "mixer"];
+  const fullHeightPanels = ["jam", "settings", "sharing", "advanced", "mixer", "practice"];
   const isFullHeight = fullHeightPanels.includes(effectivePanelId);
 
   if (signalPathBar) {
@@ -171,6 +176,8 @@ export function switchMainPanel(panelId: string): void {
     }
   }
 
+  if (effectivePanelId === "practice") initializeJamPanel();
+
   if (effectivePanelId === "jam") {
     initializeJamPanel();
     handleJamPanelActivated();
@@ -184,6 +191,7 @@ export function switchMainPanel(panelId: string): void {
     applyPlayViewMode("pads");
   }
 
+  window.dispatchEvent(new CustomEvent("mainPanelChanged", { detail: { panelId: effectivePanelId } }));
   flushShownViews();
   updateUiViewState({ mainPanel: effectivePanelId });
 }

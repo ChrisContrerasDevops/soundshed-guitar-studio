@@ -19,3 +19,10 @@ la pista Steel Guitar: acredita ese contenido GP8, no todas sus técnicas musica
 `guitarProFixtures.test.ts` comprueba bytes, parser y estructura. El render real y
 los límites de fidelidad se registran en la validación SDD; parsear no equivale a
 validar visualmente todo el formato.
+
+`fretboard-exercise.gp` es otro ejercicio original bajo la licencia del proyecto:
+cuatro compases, guitarra de siete cuerdas con capo 2, acordes y silencios, y bajo
+de cuatro cuerdas. Se genera con `node tools/guitar-studio/generate-fretboard-fixture.cjs`
+y el exportador GP7 de alphaTab 1.9.0. El primer acorde usa cuerdas graves B/E/A
+(trastes relativos 0/2/2); la primera nota del bajo es E1 abierto. El modelo de
+alphaTab numera la cuerda grave como 1, a diferencia de la sintaxis alphaTex.
