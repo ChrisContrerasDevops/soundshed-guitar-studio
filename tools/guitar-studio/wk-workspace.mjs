@@ -35,6 +35,12 @@ export async function exerciseWorkspace({ view, byId, assert, pause, until, send
   viewport.scrollTop = viewport.scrollHeight; await pause(100);
   assert(Math.abs(rect(byId('play')).top - top) < 1 && Math.abs(rect(board).top - boardTop) < 1, 'Score scroll must not move toolbar/fretboard');
   tools.open = true; await pause(300); noOverlap();
+  const fader = document.getElementById('score-track-volume-0');
+  const level = view.getScorePractice().getState().tracks[0].volume;
+  send({ click: fader.id, dragDelta: -40 });
+  await until(() => view.getScorePractice().getState().tracks[0].volume < level, 'Native track volume drag');
+  assert(document.getElementById(fader.id) === fader, 'Native fader drag keeps DOM control');
+  assert(fader.getBoundingClientRect().right <= rect(document.querySelector('.score-mixer-card')).right, 'Mixer fader fits card');
   tools.open = false; await pause(300);
   navigation.switchMainPanel('visualizer'); await pause(300);
   assert(shell.every(s => getComputedStyle(document.querySelector(s)).display !== 'none'), 'Play restores shell');
@@ -47,7 +53,8 @@ export async function exerciseWorkspace({ view, byId, assert, pause, until, send
   byId('pause').click(); await until(() => !view.getScorePlaybackState().playing, 'Pause in Practice');
   view.seekScore(0); await pause(300);
   viewport.scrollTop = 0;
-  const content = document.getElementById('practice-workspace-content'); content.scrollTop = 0;
+  const content = document.getElementById('practice-workspace-content');
+  tools.open = true; content.scrollTop = 0; await pause(300); noOverlap();
   assert(!messages.some(m => ['setParameter','loadPreset','setPracticeToolTransport','seekPracticeToolFile'].includes(m.type)), 'Workspace never changes DSP or backing');
   return { productionNavigation: true, sameRendererPlaying: true, shellRestored: true, noOverlap: true, toolsToggleScrollRecall: true, paperHeight: viewport.clientHeight, mainHeight: document.querySelector('main').clientHeight };
 }

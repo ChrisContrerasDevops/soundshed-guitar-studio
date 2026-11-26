@@ -299,3 +299,19 @@ diferido. Llevarlo a la vista y esperar SVG, manteniendo esa configuración prod
 Solo Play requiere gesto nativo para AudioContext; Pause/Stop se ejercitan con
 click DOM en sus controles reales para evitar fallos por foco de ventana del host.
 Conservar fallos intermedios y evidencia final por separado.
+
+## Ganancia por instrumento
+
+`scorePractice.test.ts` cubre defaults GP sin escrituras iniciales, dominio 0–1 en
+la API, índices/NaN/límites, grupo de canales, modelo/master intactos, conservación
+con Mute/Solo/modo/retry y reset/dispose. `practiceControls.test.ts` comprueba dos
+faders independientes, etiqueta y rango, sucesivos input con el mismo nodo/foco,
+porcentaje, conservación tras Mute/Solo y fieldset deshabilitado durante carga.
+
+El smoke WK existente comprueba PCM cero con ambos niveles a cero mientras el
+reloj avanza; después guitarra a 50/bajo 0 y guitarra 0/bajo 70, verificando señal
+y volumen general 40 sin cambios. Reapertura del player con guitarra muteada y
+bajo a cero comprueba persistencia efectiva del override en el sonido; restaurar
+bajo recupera señal. Incluye retry y drag nativo de un fader en PRACTICE, identidad
+DOM, tarjeta sin desborde y regresiones anteriores de transporte/loop/PDF/mástil.
+Hardware NAM+IR+FX sigue pendiente; no confundir PCM de AlphaSynth con guitarra real.

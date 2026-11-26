@@ -15,7 +15,7 @@ function fixture(shared = false, solo = false) {
       findBeat: vi.fn((_tracks: Set<number>, tick: number) => ({ beat: { id: tick } })),
     },
     playbackSpeed: 1, isLooping: false, playbackRange: null as { startTick: number; endTick: number } | null,
-    changeTrackSolo: vi.fn(), changeTrackMute: vi.fn(), clearPlaybackRangeHighlight: vi.fn(), highlightPlaybackRange: vi.fn(),
+    changeTrackVolume: vi.fn(), changeTrackSolo: vi.fn(), changeTrackMute: vi.fn(), clearPlaybackRangeHighlight: vi.fn(), highlightPlaybackRange: vi.fn(),
   };
   const changed = vi.fn();
   const practice = new ScorePractice(api as unknown as AlphaTabApi, changed);
@@ -93,4 +93,39 @@ describe("score MIDI practice", () => {
     expect(api.changeTrackMute).not.toHaveBeenCalled(); expect(changed).toHaveBeenCalledTimes(calls);
     expect(practice.getState().speed).toBe(75);
   });
+  it("keeps file levels until edited, changes only the target MIDI gain and validates input", () => {
+    const { api, practice, tracks } = fixture();
+    Object.assign(tracks[0].playbackInfo, { volume: 8 });
+    expect(practice.getState().tracks[0].volume).toBe(50);
+    practice.apply(); expect(api.changeTrackVolume).not.toHaveBeenCalled();
+    practice.setVolume(0, 37.6);
+    expect(practice.getState().tracks[0].volume).toBe(38);
+    expect(api.changeTrackVolume).toHaveBeenLastCalledWith([tracks[0]], 0.38);
+    expect(practice.getState().tracks[1].volume).toBe(93.75);
+    expect(tracks[0].playbackInfo).toHaveProperty('volume', 8);
+    expect(api).not.toHaveProperty('masterVolume');
+    practice.setVolume(0, -2); expect(practice.getState().tracks[0].volume).toBe(0);
+    practice.setVolume(0, 150); expect(practice.getState().tracks[0].volume).toBe(100);
+    const calls = api.changeTrackVolume.mock.calls.length;
+    practice.setVolume(0, NaN); practice.setVolume(0, Infinity); practice.setVolume(99, 50);
+    expect(api.changeTrackVolume).toHaveBeenCalledTimes(calls);
+  });
+  it("retains volume through mute/solo, inactive mode/retry and resets with a new song controller", () => {
+    const { api, practice, tracks } = fixture(); practice.apply(); practice.setVolume(0, 25);
+    practice.toggleMute(0); practice.toggleSolo(0); practice.toggleSolo(0);
+    expect(practice.getState().tracks[0].volume).toBe(25);
+    practice.apply(false); api.changeTrackVolume.mockClear(); practice.setVolume(0, 60);
+    expect(api.changeTrackVolume).not.toHaveBeenCalled();
+    practice.apply(); expect(api.changeTrackVolume).toHaveBeenCalledWith([tracks[0]], 0.6);
+    const fresh = new ScorePractice(api as unknown as AlphaTabApi, vi.fn());
+    expect(fresh.getState().tracks[0].volume).toBe(93.75);
+    practice.dispose(); api.changeTrackVolume.mockClear(); practice.setVolume(0, 80); practice.apply();
+    expect(api.changeTrackVolume).not.toHaveBeenCalled();
+  });
+  it("links levels of shared MIDI channels and leaves independent tracks alone", () => {
+    const { api, practice, tracks } = fixture(true); practice.apply(); practice.setVolume(1, 0);
+    expect(practice.getState().tracks.map(t => t.volume)).toEqual([0, 0, 93.75]);
+    expect(api.changeTrackVolume.mock.calls).toEqual([[[tracks[0]], 0], [[tracks[1]], 0]]);
+  });
+
 });

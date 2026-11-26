@@ -585,3 +585,11 @@ html[data-main-panel="practice"] #app > :is(.control-bar, .signal-path-stage, .c
   #panel-practice .practice-tool-tab-section { padding: 8px; }
   #panel-practice .practice-tool-tab-video { width: 180px; }
 }
+
+/* Per-instrument MIDI gain; track cards keep stable faders while playing. */
+.score-midi-track { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.score-track-volume { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.score-track-volume label { font-size: 10px; color: var(--text-secondary); }
+.score-track-volume input[type="range"] { flex: 1; width: auto; min-width: 55px; }
+.score-track-volume output { min-width: 32px; text-align: right; font-size: 10px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.score-track-linked { grid-column: 2 / -1; color: var(--text-secondary); font-size: 9px; }

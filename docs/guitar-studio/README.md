@@ -4,11 +4,11 @@ Fase 0, iniciada el 17 de noviembre de 2026; revalidación técnica el 18. Base:
 `a9f4fec1123d51218e090decaceec44c455740b5`. Esta documentación describe el proyecto
 derivado; la referencia técnica upstream se conserva en el resto de `docs/`.
 
-**Estado al 2026-11-25:** PRACTICE añade una vista dedicada a Guitar Pro junto a
-SCORE, sin cabecera de presets/I/O/cadena ni footer. Misma sesión de alphaTab;
-partitura y mástil separados, herramientas plegables y navegación con reproducción
-conservada. 1.511 pruebas UI y WebKit 800/1200 aprobados. Se mantienen los pendientes
-de hardware/MVP anteriores; [validación](validation.md) registra evidencia y límites.
+**Estado al 2026-11-25:** Track Mixer incorpora volumen por instrumento 0–100 %,
+independiente del general, conservando PRACTICE/SCORE, mástil, Mute/Solo y demás
+herramientas. Canales MIDI compartidos vinculados y señalados. **1.516 tests UI**,
+ARM64 y WebKit 800/1200 con PCM aprobados. Permanecen pendientes la comprobación
+manual en Standalone y hardware/MVP anteriores; [validación](validation.md).
 
 | Fuente única | Contenido |
 | --- | --- |

@@ -1,5 +1,37 @@
 # Validación de Guitar Studio
 
+## Volumen por instrumento — 2026-11-25
+
+Base `cc746d8849ecf11851ebda0bb1d5a762421fe029`, árbol limpio al inicio.
+Especificación MIX-01…05 antes de implementación. Faders por instrumento mediante
+`changeTrackVolume` de alphaTab 1.9.0, dominio 0–1 confirmado en d.ts y fuente
+instalados. No se modificaron DSP/JUCE, backing, modelo GP, dependencias o ajustes
+globales; sin commits/push. Evidencia: `.cache/track-volume-2026-11-25/`.
+
+| Validación | Resultado |
+| --- | --- |
+| UI build/verify | **182 archivos / 1.516 tests aprobados**, frente a 181/1.511; tipos, lint y todos los checks UI pasan (`ui-build.log`, `ui-verify.log`). Comando `VITEST_MAX_WORKERS=4 npm --prefix core/ui run verify` |
+| Estado/DOM nuevos | Tres casos de ganancia/canales/lifecycle y dos de fader/foco/independencia; no reemplaza inputs durante arrastre; cinco tests nuevos |
+| WK 1200 + AlphaSynth | **Aprobado** (`wk-1200/wk-report.json`, `audio.perTrackVolume=true`): ambos niveles a cero silencian PCM con reloj activo; guitarra 50/bajo 0 y guitarra 0/bajo 70 producen señal; general permanece 40 % |
+| Recuperación | Override de bajo cero sobrevive recreación de player y se verifica con PCM; subir a 60 recupera sonido. Reintento SoundFont conserva nivel y controles |
+| Arrastre y layout | **Aprobados a 800 y 1200** con evento nativo en el fader; mismo nodo DOM, ancho dentro de tarjeta y resto de navegación sin solapamiento. `wk-800/wk-score.png` inspeccionado con mixer abierto |
+| Regresión existente | GP3–8, 20 ciclos, transporte/velocidad/A–B, Mute/Solo/general, mástil, recuperación SF, navegación SCORE/PRACTICE y preparación PDF siguen pasando |
+| Build real | Standalone Release **arm64 aprobado** (`build-arm64.log`); `lipo` y tres assets modificados idénticos al bundle (`bundle-check.json`) |
+| Arranque | App exacta del repositorio reabierta, **PID 15926** (`standalone-launch.log`); interacción/escucha manual del nuevo fader aún pendiente |
+
+El smoke Swift usa recursos/UI/AlphaSynth reales y bridge simulado, sin DSP de
+guitarra. Ejecuciones: `.cache/track-volume-2026-11-25/wk-smoke "$PWD" "$PWD/.cache/track-volume-2026-11-25/wk-1200" 1200 audio`
+y equivalente 800 sin `audio`. En 800 no se ejecuta la matriz PCM completa.
+Los canales compartidos se vinculan: la API cambia primario/secundario y no permite
+mezclarlos independientemente sin routing nuevo. Niveles por canción/sesión; al
+cerrar o cargar otra se restablece el archivo, sin preferencias globales por pista.
+
+Se mantienen los pendientes MVP/hardware, CPU/latencia y recall, PDF overwrite y
+licencias/distribución. `StartupPresetDeferralTests` sigue siendo el fallo heredado
+registrado anteriormente; no se repitió CTest ni A/B al no cambiar código nativo/audio.
+Sin regresiones nuevas detectadas en las pruebas ejecutadas.
+
+
 ## Pestaña PRACTICE y navegación — 2026-11-25
 
 La captura posterior del usuario reabrió la aceptación visual del mástil: el papel

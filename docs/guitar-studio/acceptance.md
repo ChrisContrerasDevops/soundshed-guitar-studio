@@ -184,3 +184,13 @@ hardware, fallos heredados y limitaciones detallados en validación.
 | WS-03 | Papel y mástil no se pisan al hacer scroll, resize o maximizar; el papel tiene scroll propio y controles accesibles | Rectángulos papel/stage/mástil y capturas aprobados, herramientas abiertas/cerradas |
 | WS-04 | Recall de mainPanel, feature desactivada y Escape/retorno son seguros | Tres pruebas nuevas y recall WK aprobados; protocolo nativo intacto |
 | WS-05 | Build arm64, suite UI y regresión existente continúan; hardware y StartupPresetDeferralTests permanecen identificados | 1.511 UI y WK aprobados; build registrado en validación |
+
+## Volumen por pista (MIX)
+
+| ID | Resultado observable | Evidencia actual |
+| --- | --- | --- |
+| MIX-01 | Cada instrumento tiene fader 0–100 %, porcentaje y nombre accesible; arrastrar no pierde el control/foco | DOM estable/foco y drag nativo WK 800/1200 aprobados |
+| MIX-02 | Cambiar un nivel altera solo los canales de su pista/grupo compartido; general, guitarra y backing no cambian | API 1.9.0, estado y PCM WK aprobados; guitarra real pendiente |
+| MIX-03 | Mute/Solo, cambio visual/modo, pausa/seek/velocidad/loop y reintento conservan nivel; nueva canción restaura archivo | Unitarios y regresión WK aprobados |
+| MIX-04 | Cero silencia sin detener reloj/cursor/mástil; los demás instrumentos continúan | PCM y reloj/cursores WK aprobados |
+| MIX-05 | UI verify y ARM64 pasan; criterios manuales y fallo heredado siguen identificados | 1.516 UI y ARM64 aprobados; manual Standalone/hardware pendiente |

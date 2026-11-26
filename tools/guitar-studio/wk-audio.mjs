@@ -126,6 +126,19 @@ export async function exerciseAudio({ byId, view, probe, assert, pause, until, s
   trackButton(0, 'solo').click(); await pause(500);
   assert(probe.stats.currentPeak < 0.00001 && practice().getState().tracks.every(track => track.muted), 'Solo off restores prior mute states');
   trackButton(0, 'mute').click(); trackButton(1, 'mute').click();
+  const level = index => document.getElementById(`score-track-volume-${index}`);
+  const setLevel = (index, value) => { const node = level(index); node.value = String(value); node.dispatchEvent(new Event('input', { bubbles: true })); };
+  const defaults = practice().getState().tracks.map(track => track.volume);
+  const guitarFader = level(0); guitarFader.focus();
+  setLevel(0, 0); setLevel(1, 0); await pause(600);
+  const silentPosition = state().position; await pause(200);
+  assert(probe.stats.currentPeak < 0.00001 && state().playing && state().position > silentPosition, 'Zero track gains silence MIDI without stopping clock');
+  assert(level(0) === guitarFader && document.activeElement === guitarFader, 'Gain input must retain drag node/focus');
+  setLevel(0, 50); await until(() => probe.stats.currentPeak > 0.0001, 'Guitar gain restores sound while bass stays zero');
+  assert(practice().getState().tracks[1].volume === 0, 'Guitar gain must not alter bass');
+  setLevel(0, 0); setLevel(1, 70); await until(() => probe.stats.currentPeak > 0.0001, 'Bass plays while guitar gain is zero');
+  assert(byId('volume').value === '40' && !practice().getState().tracks[0].muted, 'Per-track gain must not change master volume or Mute');
+  setLevel(0, defaults[0]); setLevel(1, defaults[1]);
   byId('speed-reset').click(); click('stop'); await until(() => !state().playing, 'Practice stop');
   assert(probe.stats.trustedPlay, 'Playback must start from a native user gesture');
   assert(probe.contexts.some(c => c.state === 'running'), 'AudioContext must run');
@@ -135,7 +148,7 @@ export async function exerciseAudio({ byId, view, probe, assert, pause, until, s
   view.setTabReference({ isAvailable: () => true, isPlaying: () => false, positionMs: () => 7000, durationMs: () => 30000,
     seekMs: () => referenceCalls.push('seek'), play: () => referenceCalls.push('play'), pause: () => referenceCalls.push('pause'),
     subscribe: callback => { referenceChanged = callback; return () => {}; }, dispose: () => {} });
-  practice().setSpeed(125); practice().toggleMute(0);
+  practice().setSpeed(125); practice().toggleMute(0); practice().setVolume(1, 0);
   practice().setLoop(2, 2); practice().setLoopEnabled(true);
   view.setPlaybackMode('reference');
   await until(() => probe.contexts.every(c => c.state === 'closed'), 'Reference mode must release synthesis');
@@ -144,6 +157,8 @@ export async function exerciseAudio({ byId, view, probe, assert, pause, until, s
   await until(() => state().ready, 'Return to score audio');
   assert(practice().getState().speed === 125 && practice().getState().loopEnabled && practice().getState().tracks[0].muted, 'Mode change retains practice settings');
   click('play'); await until(() => state().playing && state().position > 500, 'Playback after mode change');
+  await pause(500); assert(probe.stats.currentPeak < 0.00001 && practice().getState().tracks[1].volume === 0, 'Gain survives player recreation');
+  practice().setVolume(1, 60); await until(() => probe.stats.currentPeak > 0.0001, 'Restored player accepts per-track gain');
   referenceChanged(); assert(state().playing, 'Reference event must not pause score');
   assert(referenceCalls.length === 0, 'Score transport must not send reference commands');
   byId('close').click();
@@ -155,12 +170,12 @@ export async function exerciseAudio({ byId, view, probe, assert, pause, until, s
   await open('reading-exercise.gp');
   await until(() => state().error.includes('503'), 'SoundFont failure must be visible');
   assert(practice().getState().speed === 100 && !practice().getState().loopEnabled && !practice().getState().tracks[0].muted, 'New song resets practice settings');
-  practice().setSpeed(115);
+  practice().setSpeed(115); practice().setVolume(0, 35);
   assert(document.querySelector('#practice-tool-tab-surface svg'), 'SoundFont failure must preserve notation');
   window.fetch = nativeFetch;
   byId('audio-retry').click(); await until(() => state().ready && !state().error, 'SoundFont retry');
   assert(referenceCalls.length === 0, 'Recovery must not change reference');
-  assert(practice().getState().speed === 115, 'Retry retains practice speed');
+  assert(practice().getState().speed === 115 && practice().getState().tracks[0].volume === 35, 'Retry retains practice speed and gain');
   practice().setSpeed(100);
-  return { ...probe.snapshot(), referenceCalls, soundFontRecovery: true, closeDuringPlayback: true, midiVolumeMute: true, practiceTools: { loopWraps: wraps, slowDuration, speedLoopTrackMix: true } };
+  return { ...probe.snapshot(), referenceCalls, soundFontRecovery: true, closeDuringPlayback: true, midiVolumeMute: true, perTrackVolume: true, practiceTools: { loopWraps: wraps, slowDuration, speedLoopTrackMix: true } };
 }

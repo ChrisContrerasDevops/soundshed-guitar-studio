@@ -233,3 +233,19 @@ Si la ventana es demasiado baja o se expanden todos los controles, el contenedor
 permite scroll de respaldo; nunca superpone papel y mástil. En SCORE también se
 corrige el tamaño de la fila del papel. Se conserva el estado del dock al volver
 de PRACTICE y se respeta el feature flag existente.
+
+## Volumen por instrumento — 2026-11-25
+
+Track Mixer añade fader 0–100 % (paso 1) y porcentaje a cada instrumento, junto a
+Mute/Solo, en SCORE y PRACTICE. Inicialmente muestra el nivel GP (`volume/16`),
+sin sobrescribir la mezcla original hasta que el usuario lo ajuste. Los cambios
+usan `AlphaTabApi.changeTrackVolume`, solo AlphaSynth; no modifican el modelo GP,
+volumen general, audio de guitarra ni backing. Cero silencia esa pista sin pausar
+reproducción/cursor/mástil. Mute/Solo no borran el volumen elegido.
+
+El nivel se conserva durante la canción cargada, cambios de pestaña/pista visual,
+modo de reproducción y recreación/reintento del player; al abrir otra canción se
+recuperan sus niveles originales. No se añade persistencia global por índice de
+pista. Canales MIDI compartidos se vinculan como Mute/Solo y se indica en UI: la
+API no permite separar sus instrumentos sin cambiar el routing. El slider mantiene
+el mismo nodo DOM durante arrastre y soporta teclado/foco accesible.

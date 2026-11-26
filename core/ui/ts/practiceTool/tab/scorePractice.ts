@@ -7,6 +7,7 @@ export interface PracticeTrack {
   solo: boolean;
   audible: boolean;
   sharedChannels: boolean;
+  volume: number;
 }
 export interface ScorePracticeState {
   speed: number;
@@ -28,6 +29,7 @@ export class ScorePractice {
   private active = false;
   private disposed = false;
   private tracks: model.Track[];
+  private volumes = new Map<number, number>();
   private groups = new Map<number, Set<number>>();
 
   constructor(private api: AlphaTabApi, private changed: () => void) {
@@ -67,8 +69,33 @@ export class ScorePractice {
         muted: this.muted.has(track.index), solo: this.soloIndex === track.index,
         audible: solo ? solo.has(track.index) : !this.muted.has(track.index),
         sharedChannels: (this.groups.get(track.index)?.size ?? 0) > 1,
+        volume: this.volumes.get(track.index) ?? this.originalVolume(track),
       })),
     };
+  }
+
+  private originalVolume(track: model.Track): number {
+    const value = track.playbackInfo.volume;
+    return Math.max(0, Math.min(100, (Number.isFinite(value) ? value : 15) / 16 * 100));
+  }
+
+  setVolume(index: number, value: number): void {
+    if (this.disposed || !Number.isFinite(value)) return;
+    const group = this.groups.get(index);
+    if (!group) return;
+    const volume = Math.max(0, Math.min(100, Math.round(value)));
+    for (const member of group) this.volumes.set(member, volume);
+    if (this.active) this.applyVolumes(group);
+    this.changed();
+  }
+
+  private applyVolumes(group?: Set<number>): void {
+    for (const track of this.tracks) {
+      const volume = this.volumes.get(track.index);
+      if (volume !== undefined && (!group || group.has(track.index))) {
+        this.api.changeTrackVolume([track], volume / 100);
+      }
+    }
   }
 
   setSpeed(value: number): void {
@@ -127,6 +154,7 @@ export class ScorePractice {
     if (active) {
       this.api.playbackSpeed = this.speed / 100;
       this.applyTracks();
+      this.applyVolumes();
       this.applyLoop();
     } else {
       this.api.isLooping = false;

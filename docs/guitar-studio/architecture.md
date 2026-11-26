@@ -371,3 +371,24 @@ actual compara los tres rectángulos, scroll del papel sin mover controles, reto
 al dock, herramientas expandidas y restore de navegación con la misma instancia.
 El adaptador del mástil retiene el último currentTick notificado: un callback de
 cursor encolado tras seek/wrap no debe volver a leer una posición antigua.
+
+## Ganancia MIDI por pista (2026-11-25)
+
+`ScorePractice` almacena overrides de volumen por canción; `getState().tracks[].volume`
+expone 0–100 %. Sin override muestra `playbackInfo.volume / 16 * 100` y no envía
+cambios iniciales, conservando el comportamiento original. `setVolume` valida,
+redondea a 1 % y limita 0–100; `AlphaTabApi.changeTrackVolume([track], value/100)`
+cambia los canales primario/secundario sin editar el modelo GP. Se reutilizan los
+grupos transitivos de canales compartidos de Mute/Solo: editar un fader vincula
+el grupo y la UI lo indica. General, DSP y backing quedan fuera de esta ruta.
+
+`apply` recupera solo overrides al estar listo/recrear el player; en modo referencia
+se conservan sin mandar ganancia al transporte externo. Mute/Solo no borran niveles;
+newsong crea otro controlador sin overrides. La implementación instalada de alphaTab
+1.9.0 confirma el dominio 0–1 y el efecto por canales; no se añade motor o paquete.
+
+`practiceControls` reconstruye tarjetas solo si cambian identidad/nombre/Mute/Solo;
+parchea valor, relleno, porcentaje y aria-valuetext en cada fader existente. Así un
+`input` no destruye el elemento con captura de arrastre/foco. Inputs range nativos
+con nombre accesible y paso 1 mantienen soporte de teclado. CSS añade una segunda
+fila de volumen en cada tarjeta, sin cambiar el grid responsive ni la sesión del visor.

@@ -39,7 +39,8 @@ export function renderPracticeControls(): void {
     toggle.setAttribute("aria-pressed", String(state.loopEnabled));
   }
   const host = element("midi-tracks");
-  const key = JSON.stringify(state.tracks);
+  // Volume updates patch controls in place: replacing a range during input loses its drag.
+  const key = JSON.stringify(state.tracks.map(t => [t.index, t.name, t.muted, t.solo, t.audible, t.sharedChannels]));
   if (host && key !== tracksKey) {
     const focus = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.trackAction : undefined;
     const index = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.trackIndex : undefined;
@@ -63,14 +64,32 @@ export function renderPracticeControls(): void {
         button.dataset.trackAction = action; button.dataset.trackIndex = String(track.index);
         row.append(button);
       }
+      const gain = document.createElement("div"); gain.className = "score-track-volume";
+      const fader = document.createElement("input"); fader.type = "range";
+      fader.min = "0"; fader.max = "100"; fader.step = "1";
+      fader.id = `score-track-volume-${track.index}`;
+      fader.dataset.trackAction = "volume"; fader.dataset.trackIndex = String(track.index);
+      fader.setAttribute("aria-label", `Volume ${track.name}`);
+      const gainLabel = document.createElement("label"); gainLabel.htmlFor = fader.id; gainLabel.textContent = "Volume";
+      const output = document.createElement("output"); output.htmlFor.value = fader.id;
+      gain.append(gainLabel, fader, output); row.append(gain);
       if (track.sharedChannels) {
-        const note = document.createElement("span"); note.textContent = "Shared MIDI channels";
+        const note = document.createElement("span"); note.className = "score-track-linked"; note.textContent = "Linked MIDI channels";
         note.title = "Tracks sharing MIDI channels cannot be mixed independently."; row.append(note);
       }
       host.append(row);
     }
     tracksKey = key;
-    if (focus && index) host.querySelector<HTMLButtonElement>(`button[data-track-action="${focus}"][data-track-index="${index}"]`)?.focus();
+    if (focus && index) host.querySelector<HTMLElement>(`[data-track-action="${focus}"][data-track-index="${index}"]`)?.focus();
+  }
+  for (const track of state.tracks) {
+    const fader = host?.querySelector<HTMLInputElement>(`input[data-track-action="volume"][data-track-index="${track.index}"]`);
+    if (!fader) continue;
+    fader.value = String(Math.round(track.volume));
+    fader.style.setProperty("--score-fill", `${track.volume}%`);
+    fader.setAttribute("aria-valuetext", `${Math.round(track.volume)}%`);
+    const output = fader.parentElement?.querySelector("output");
+    if (output) output.textContent = `${Math.round(track.volume)}%`;
   }
 }
 
@@ -95,6 +114,12 @@ export function bindPracticeControls(): void {
   });
   element("loop-clear")?.addEventListener("click", () => {
     getScorePractice()?.clearLoop(); const status = element("loop-status"); if (status) status.textContent = "";
+  });
+  element("midi-tracks")?.addEventListener("input", event => {
+    const fader = event.target as HTMLInputElement;
+    if (fader.matches('input[data-track-action="volume"]')) {
+      getScorePractice()?.setVolume(Number(fader.dataset.trackIndex), fader.valueAsNumber);
+    }
   });
   element("midi-tracks")?.addEventListener("click", event => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button[data-track-action]");
