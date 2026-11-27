@@ -1,5 +1,46 @@
 # Validación de Guitar Studio
 
+## Diseño del mástil — 2026-11-26
+
+Base `91f27abe73cac33cc001041e5cb85ac3c6cc9648`, árbol limpio al inicio.
+Especificación FB-VIS-01…05 antes de código. Solo presentación SVG/CSS/controles;
+`fretboardSync`, posiciones del modelo, AlphaSynth, DSP y JUCE no cambiaron. Sin
+paquetes, configuración global, commits o push. Evidencia en
+`.cache/fretboard-design-2026-11-26/`.
+
+| Validación | Resultado |
+| --- | --- |
+| UI build/verify | **182 archivos / 1.520 tests aprobados**, frente a 182/1.516; tipos/lint/checks aprobados (`ui-build.log`, `ui-verify.log`). Comando `VITEST_MAX_WORKERS=4 npm --prefix core/ui run verify` |
+| Unitarios nuevos | Cuatro casos añadidos: geometría/notas sostenidas no recreadas, materiales/modos/números/gauges, cleanup del observer, preferencias antiguas/nuevas y mínimo 7/8 cuerdas. Se conservan parser/modelo/ticks existentes |
+| WK 800 y 1200 | **Aprobados** (`wk-800/`, `wk-1200-final/`): acorde 7 cuerdas/capo y bajo, estilo, traste/solfeo/puntos, números estructurales, foco Hide, resize de puntero y teclado, separación de círculos a mínimo/máximo y recursos locales |
+| Rendimiento acotado | Identidad de SVG/cuerdas entre posiciones y notas sostenidas al pausar; sin filtros SVG ni animaciones continuas. No es benchmark de FPS/CPU |
+| Movimiento reducido | Regla CSS parseada en WK (`animationName=none`); preferencia real del host `reducedMotionActive=false`. No se cambió configuración global; revisión con preferencia del SO activada queda manual |
+| Regresión con audio | 1200: Play/Pause, seek, velocidad 50/150, 2 wraps A–B con MIDI silenciado, cursor/mástil, volumen por instrumento/general, Mute/Solo, navegación, recuperación SoundFont y preparación PDF durante reproducción: **aprobados** |
+| Capturas revisadas | `wk-800/wk-fretboard-realistic.png`, `wk-800/wk-fretboard-schematic.png` y equivalentes `wk-1200-final/`: materiales/colores distintos, marcadores circulares y afinación legibles, acordes separados |
+| ARM64 final | Build Release **aprobado**, `build-arm64-final.log`; `lipo` arm64 y cuatro assets idénticos al bundle (`bundle-check.json`) |
+| Arranque | App exacta del repositorio reabierta, **PID 19494** (`standalone-launch.log`). Confirmación visual del usuario en Standalone pendiente |
+
+Comandos WK: compilar `tools/guitar-studio/wk-smoke.swift` con Swift/AppKit/WebKit
+y module cache local existente. Ejecutar
+`.cache/fretboard-design-2026-11-26/wk-smoke "$PWD" "$PWD/.cache/fretboard-design-2026-11-26/wk-1200-final" 1200 audio`
+y equivalente 800 sin `audio`; esta última no ejecuta la matriz PCM completa.
+Las capturas del componente se obtienen directamente con WKSnapshotConfiguration,
+sin imágenes de IA o retoque. Bridge y franjas shell son simulados; WebKit y
+AlphaSynth reales, sin guitarra/DSP en el host de prueba.
+
+Se conservan corridas iniciales: un borde consumía 1 px de altura útil y se sustituyó
+por sombra interior; después se ajustó la aserción de CSSOM al nombre de animación
+normalizado por WebKit. Las corridas finales pasan. Una revisión especializada sin
+bloqueantes recomendó devolver foco al plegar; implementación y tests lo comprueban.
+
+Límites: espaciado regular para leer, no escala física exacta; digitación por beat
+sin animación de bends/slides/let-ring. 8 cuerdas cubiertas con modelo sintético en
+unitarios; GP real autoral de 7 y bajo en WK. Preferencias tras reinicio, repertorio
+amplio, hardware NAM+IR+FX y CPU/latencia siguen manuales. StartupPresetDeferralTests
+permanece heredado y registrado; no se repitió CTest/A-B para un cambio solo visual.
+Pendientes MVP, PDF overwrite y licencias/distribución se conservan.
+
+
 ## Volumen por instrumento — 2026-11-25
 
 Base `cc746d8849ecf11851ebda0bb1d5a762421fe029`, árbol limpio al inicio.

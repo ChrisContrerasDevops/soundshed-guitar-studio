@@ -194,3 +194,13 @@ hardware, fallos heredados y limitaciones detallados en validación.
 | MIX-03 | Mute/Solo, cambio visual/modo, pausa/seek/velocidad/loop y reintento conservan nivel; nueva canción restaura archivo | Unitarios y regresión WK aprobados |
 | MIX-04 | Cero silencia sin detener reloj/cursor/mástil; los demás instrumentos continúan | PCM y reloj/cursores WK aprobados |
 | MIX-05 | UI verify y ARM64 pasan; criterios manuales y fallo heredado siguen identificados | 1.516 UI y ARM64 aprobados; manual Standalone/hardware pendiente |
+
+## Diseño del mástil (FB-VIS)
+
+| ID | Resultado observable | Evidencia actual |
+| --- | --- | --- |
+| FB-VIS-01 | Realistic muestra madera, metal, cuerdas variables e inlays; Schematic ofrece lectura plana de alto contraste; preferencias conservadas | SVG/controles + capturas WK 800/1200 aprobados; reinicio manual pendiente |
+| FB-VIS-02 | Círculos y texto no se pisan en acorde; afinación/octava y trastes siempre visibles, etiquetas exclusivas CDE/solfeo/traste/puntos | Geometría mínimo/máximo aprobada en WK 7 cuerdas/bajo; modelo de 8 en unitarios |
+| FB-VIS-03 | Halo discreto de entrada y reduced-motion; cuerdas/nota sostenida conservan nodos entre ticks | Identidad DOM y regla CSS WK aprobados; sin filtros/timers; preferencia SO activada pendiente manual |
+| FB-VIS-04 | Plegar, resize, cambios de estilo/etiqueta, Play/Pause/seek/velocidad/A–B siguen sincronizados, incluso muteado | Regresión WK AlphaSynth aprobada, Sync intacto |
+| FB-VIS-05 | UI verify y ARM64; ningún cambio DSP/AlphaSynth y pendientes manuales conservados | 1.520 UI y ARM64 aprobados; hardware/manuales conservados |

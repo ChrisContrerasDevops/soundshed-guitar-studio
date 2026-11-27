@@ -50,12 +50,53 @@ describe("fretboard score projection", () => {
     const state = instrumentForTrack(guitar); state.notes = positionsForBeats(guitar, [guitar.staves[0].bars[0].voices[0].beats[0]]);
     view.render(state, 'letters', true);
     expect(host.querySelectorAll('.fretboard-note')).toHaveLength(3);
-    const high = host.querySelector('[data-string="3"] rect')!;
-    const low = host.querySelector('[data-string="1"] rect')!;
-    expect(Number(high.getAttribute('y'))).toBeLessThan(Number(low.getAttribute('y')));
+    const high = host.querySelector('[data-string="3"] .fretboard-note-dot')!;
+    const low = host.querySelector('[data-string="1"] .fretboard-note-dot')!;
+    expect(Number(high.getAttribute('cy'))).toBeLessThan(Number(low.getAttribute('cy')));
     expect(host.querySelector('img')).toBeNull(); expect(host.textContent).toContain('C♯');
     view.render(state, 'none', false); expect(host.querySelector('.fretboard-note text')).toBeNull();
     view.render(EMPTY_FRETBOARD, 'none', true); expect(host.querySelector('svg')).toBeNull();
+  });
+});
+describe('fretboard presentation', () => {
+  it('reuses static geometry and sustained note nodes while other chord notes change', () => {
+    const track = score().tracks[0], host = document.createElement('div');
+    const view = new FretboardView(host), state = instrumentForTrack(track);
+    state.notes = positionsForBeats(track, [track.staves[0].bars[0].voices[0].beats[0]]);
+    view.render(state, 'frets', true);
+    const svg = host.querySelector('svg'), wire = host.querySelector('.fretboard-string');
+    const held = host.querySelector('[data-string="1"]');
+    view.render({ ...state, notes: state.notes.slice(0, 2) }, 'frets', true);
+    expect(host.querySelector('svg')).toBe(svg); expect(host.querySelector('.fretboard-string')).toBe(wire);
+    expect(host.querySelector('[data-string="1"]')).toBe(held);
+    expect(host.querySelectorAll('.fretboard-note')).toHaveLength(2);
+    view.render({ ...state, notes: [] }, 'frets', true);
+    expect(host.querySelectorAll('.fretboard-note')).toHaveLength(0);
+    expect(host.querySelector('svg')).toBe(svg);
+    view.dispose();
+  });
+  it('offers both styles, explicit marker modes, permanent fret numbering and variable string gauges', () => {
+    const track = score().tracks[0], host = document.createElement('div'), view = new FretboardView(host);
+    const state = instrumentForTrack(track); state.notes = positionsForBeats(track, [track.staves[0].bars[0].voices[0].beats[0]]);
+    view.render(state, 'frets', true, 'realistic');
+    expect(host.querySelector('svg')!.dataset.style).toBe('realistic');
+    expect(host.querySelectorAll('.fretboard-tuning')).toHaveLength(7);
+    const strings = [...host.querySelectorAll('.fretboard-string')];
+    expect(Number(strings[6].getAttribute('stroke-width'))).toBeGreaterThan(Number(strings[0].getAttribute('stroke-width')));
+    expect(host.querySelectorAll('.fretboard-note-dot')).toHaveLength(3);
+    expect(host.querySelector('.fretboard-note text')!.textContent).toBe('0');
+    view.render(state, 'solfege', false, 'schematic');
+    expect(host.querySelector('svg')!.dataset.style).toBe('schematic');
+    expect(host.querySelector('.fretboard-note text')!.textContent).toBe('Do♯');
+    expect(host.querySelectorAll('.fretboard-fret-number')).toHaveLength(25);
+    expect(host.querySelector('filter')).toBeNull();
+    view.dispose();
+  });
+  it('releases the resize observer when disposed', () => {
+    const disconnect = vi.fn();
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect = disconnect; });
+    const view = new FretboardView(document.createElement('div')); view.dispose();
+    expect(disconnect).toHaveBeenCalledOnce(); vi.unstubAllGlobals();
   });
 });
 describe('fretboard timing adapter', () => {
@@ -94,15 +135,38 @@ describe('fretboard timing adapter', () => {
 });
 describe('fretboard panel controls', () => {
   it('persists visibility/options, restores engine preferences and supports keyboard resize', () => {
-    document.body.innerHTML = '<button id="score-fretboard-toggle"></button><section id="score-fretboard-panel"><span id="score-fretboard-instrument"></span><select id="score-fretboard-labels"><option value="none"></option><option value="letters"></option></select><input id="score-fretboard-frets" type="checkbox"><button id="score-fretboard-hide"></button><div id="score-fretboard-view"></div><div id="score-fretboard-resize"></div></section>';
+    document.body.innerHTML = '<button id="score-fretboard-toggle"></button><section id="score-fretboard-panel"><span id="score-fretboard-instrument"></span><select id="score-fretboard-labels"><option value="frets"></option><option value="none"></option><option value="letters"></option><option value="solfege"></option></select><select id="score-fretboard-style"><option value="realistic"></option><option value="schematic"></option></select><button id="score-fretboard-hide"></button><div id="score-fretboard-view"></div><div id="score-fretboard-resize"></div></section>';
     initializeFretboardPanel(); const panel = document.getElementById('score-fretboard-panel')!;
     document.getElementById('score-fretboard-hide')!.click(); expect(panel.hidden).toBe(true);
+    expect(document.activeElement).toBe(document.getElementById('score-fretboard-toggle'));
     renderFretboardPanel(); expect(panel.hidden).toBe(true);
     recordAppSetting('practiceTool.fretboardVisible', true); renderFretboardPanel(); expect(panel.hidden).toBe(false);
     updateFretboard(instrumentForTrack(score().tracks[1])); expect(panel.querySelector('svg')).not.toBeNull();
     const handle = document.getElementById('score-fretboard-resize')!;
     handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' })); expect(handle.getAttribute('aria-valuenow')).toBe('320');
-    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' })); expect(handle.getAttribute('aria-valuenow')).toBe('140');
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' })); expect(handle.getAttribute('aria-valuenow')).toBe(handle.getAttribute('aria-valuemin'));
+    expect(Number(handle.getAttribute('aria-valuemin'))).toBeGreaterThanOrEqual(140);
     document.getElementById('score-fretboard-toggle')!.click(); expect(panel.hidden).toBe(true);
   });
+  it('restores legacy marker preferences, persists new choices and protects seven/eight-string chords at minimum height', () => {
+    document.body.innerHTML = '<button id="score-fretboard-toggle"></button><section id="score-fretboard-panel"><span id="score-fretboard-instrument"></span><select id="score-fretboard-labels"><option value="frets"></option><option value="letters"></option><option value="solfege"></option><option value="none"></option></select><select id="score-fretboard-style"><option value="realistic"></option><option value="schematic"></option></select><button id="score-fretboard-hide"></button><div id="score-fretboard-view"></div><div id="score-fretboard-resize"></div></section>';
+    recordAppSetting('practiceTool.fretboardLabels', 'solfege');
+    initializeFretboardPanel();
+    const labels = document.getElementById('score-fretboard-labels') as HTMLSelectElement;
+    expect(labels.value).toBe('solfege');
+    const style = document.getElementById('score-fretboard-style') as HTMLSelectElement;
+    style.value = 'schematic'; style.dispatchEvent(new Event('change'));
+    labels.value = 'frets'; labels.dispatchEvent(new Event('change'));
+    renderFretboardPanel(); expect(labels.value).toBe('frets'); expect(style.value).toBe('schematic');
+    const handle = document.getElementById('score-fretboard-resize')!;
+    for (const count of [7, 8]) {
+      updateFretboard({ ...EMPTY_FRETBOARD, tuning: Array.from({ length: count }, (_, i) => 64 - i * 5), message: '' });
+      handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
+      const minimum = Number(handle.getAttribute('aria-valuemin'));
+      expect((minimum - 70) / (count - 1)).toBeGreaterThanOrEqual(28);
+      expect(Number.parseFloat(document.getElementById('score-fretboard-view')!.style.height)).toBe(minimum);
+    }
+    recordAppSetting('practiceTool.fretboardStyle', 'invalid'); renderFretboardPanel(); expect(style.value).toBe('realistic');
+  });
+
 });

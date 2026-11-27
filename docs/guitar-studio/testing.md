@@ -315,3 +315,19 @@ bajo a cero comprueba persistencia efectiva del override en el sonido; restaurar
 bajo recupera señal. Incluye retry y drag nativo de un fader en PRACTICE, identidad
 DOM, tarjeta sin desborde y regresiones anteriores de transporte/loop/PDF/mástil.
 Hardware NAM+IR+FX sigue pendiente; no confundir PCM de AlphaSynth con guitarra real.
+
+## Estilos y legibilidad del mástil
+
+`fretboard.test.ts` añade identidad de SVG/cuerdas/notas sostenidas, modos de
+etiqueta/estilo, números permanentes, grosor variable, preferencias antiguas/nuevas,
+defaults inválidos, mínimo 7/8 cuerdas y limpieza de observer. Conserva GP binario
+real, orientación/capo/afinación/bajo, slices temporales y lifecycle.
+
+El smoke WK verifica acorde a mínimo y máximo (distancia entre centros mayor que
+suma de radios), dos estilos y capturas, modo traste/CDE/solfeo/puntos, vetas ocultas
+en Schematic, ausencia de filtros y animaciones continuas; parsea la regla CSS
+reduced-motion sin alterar las preferencias globales del Mac. Comprueba identidad
+de geometría tras seek y de nota al pausar; se mantienen MIDI silenciado, velocidad
+50/150, loop y 20 ciclos. Hace resize de puntero y teclado, plegado/foco, navegación
+y controles anteriores. La inspección visual complementa assertions: no equivalen
+a un benchmark de FPS/CPU o una prueba de hardware físico.

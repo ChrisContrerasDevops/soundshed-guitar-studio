@@ -392,3 +392,26 @@ parchea valor, relleno, porcentaje y aria-valuetext en cada fader existente. As�
 `input` no destruye el elemento con captura de arrastre/foco. Inputs range nativos
 con nombre accesible y paso 1 mantienen soporte de teclado. CSS añade una segunda
 fila de volumen en cada tarjeta, sin cambiar el grid responsive ni la sesión del visor.
+
+## Presentación del diapasón (2026-11-26)
+
+Solo cambia la capa SVG/CSS y sus controles. `fretboardSync`, posiciones/afinaciones
+y AlphaSynth quedan intactos. `FretboardView` separa la firma de geometría
+(instrumento, dimensiones, estilo y etiquetas) de las notas. Madera con gradientes
+y patrón vectorial de veta, binding, trastes metálicos, cejuela, cuerdas de grosor
+relativo y entorchado e inlays se generan una vez por cambio de estructura. Un Map
+por cuerda/traste/altura conserva notas sostenidas y actualiza únicamente entradas
+y salidas de círculos. IDs de gradientes únicos por instancia; no assets externos.
+
+Realistic usa materiales SVG; Schematic oculta textura/sombras y usa colores planos.
+Halo CSS de 140 ms solo al insertar nota, sin pulsación ni filtros/temporizadores;
+reduced-motion desactiva la animación. La descripción SVG enumera posiciones sin
+aria-live por tick. Nombres de cuerda muestran altura abierta efectiva/octava y
+tooltip con afinación base/capo; números estructurales siempre visibles. Espaciado
+uniforme favorece lectura frente a escala física exacta.
+
+`fretboardStyle` y `fretboardMarkers` usan el store app settings; el selector exclusivo
+lee `fretboardLabels/Frets` anteriores si no existe valor nuevo. No se reescribe al
+cargar. Altura mínima clamp(70+28×(cuerdas−1),140,320) y radio adaptativo separan
+acordes; altura elegida sigue siendo de sesión. Hide devuelve foco al toggle externo.
+El ResizeObserver se desconecta en dispose/remontaje. No se añaden dependencias.

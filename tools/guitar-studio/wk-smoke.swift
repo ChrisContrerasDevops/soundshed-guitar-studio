@@ -86,9 +86,15 @@ final class Smoke: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNa
         }
         if body["captureFretboard"] as? Bool == true {
             try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
-            web.takeSnapshot(with: nil) { image, _ in
+            let capture = WKSnapshotConfiguration()
+            if let rect = body["fretboardRect"] as? [Double], rect.count == 4, rect.allSatisfy({ $0.isFinite }), rect[0] >= 0, rect[1] >= 0, rect[2] > 0, rect[3] > 0 {
+                capture.rect = NSRect(x: rect[0], y: rect[1], width: min(rect[2], web.bounds.width - rect[0]), height: min(rect[3], web.bounds.height - rect[1]))
+            }
+            web.takeSnapshot(with: capture) { image, _ in
                 if let tiff = image?.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) {
-                    try? png.write(to: self.output.appendingPathComponent("wk-fretboard.png"))
+                    let requested = body["fretboardName"] as? String ?? ""
+                    let suffix = ["realistic", "schematic", "bass"].contains(requested) ? "-" + requested : ""
+                    try? png.write(to: self.output.appendingPathComponent("wk-fretboard" + suffix + ".png"))
                 }
             }
         }

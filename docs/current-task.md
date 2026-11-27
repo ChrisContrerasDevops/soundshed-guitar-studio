@@ -1,35 +1,39 @@
-# Tarea actual — Volumen por instrumento en Track Mixer
+# Tarea actual — Diseño del mástil virtual
 
-**Estado al 2026-11-25: implementado y validado automáticamente.** Base
-`cc746d8849ecf11851ebda0bb1d5a762421fe029`; MIX-01…05 precedieron al código.
-Árbol limpio al inicio, sin commits/push. No DSP/JUCE/backing ni paquetes nuevos.
+**2026-11-26: implementado y validado automáticamente.** Base
+`91f27abe73cac33cc001041e5cb85ac3c6cc9648`, árbol limpio al inicio. Especificación
+FB-VIS-01…05 anterior al código. Sin commits/push ni dependencias nuevas.
 
 ## Resultado
 
-Cada instrumento en SCORE/PRACTICE tiene Volume 0–100 % con porcentaje, nombre
-accesible y teclado, junto a Mute/Solo. El fader no se reconstruye durante input.
-Se conservan los niveles GP al abrir; solo se mandan overrides tras editar, mediante
-changeTrackVolume de alphaTab 1.9.0. General/guitarra/backing quedan intactos. Cero
-no detiene reloj/cursor/mástil. Mute/Solo, pestañas, selección visual, modo/retry y
-player recreado conservan los niveles durante la canción; nueva carga recupera GP.
-Los canales compartidos se vinculan y se indica en la tarjeta; sin remapping nuevo.
+Estilos Realistic/Schematic con preferencias persistidas. Madera oscura/veta vectorial,
+metal, cejuela, cuerdas variables/entorchadas e inlays; alternativa plana de alto
+contraste. Afinación/octava y trastes estructurales siempre legibles; selector de
+marcadores traste, CDE, Do/Re/Mi o puntos (fallback a preferencias anteriores).
+Círculos iluminados y halo de entrada 140 ms con reduced-motion; sin pulsación,
+filtros o timers. Geometría SVG y notas sostenidas reutilizadas. Mínimo dependiente
+de cuerdas y radio adaptativo evitan solapamientos; mantiene plegado/resize y devuelve
+foco al toggle al ocultar. No se cambian Sync, modelo alphaTab, AlphaSynth, DSP,
+JUCE, backing ni presets/mezcla.
 
 ## Evidencia
 
-UI **182 archivos / 1.516 tests aprobados**, build Standalone **Release arm64**,
-WebKit **800/1200** con arrastre nativo y matriz PCM de niveles independientes.
-Cero en ambas silencia; guitarra 50/bajo 0 y guitarra 0/bajo 70 recuperan señal.
-Master queda 40; recuperación del player retiene bajo cero y subirlo devuelve sonido.
-Regresión previa, mástil, loops, PDF y navegación pasan. Captura del mixer con
-sliders revisada. [Validación](guitar-studio/validation.md) conserva comandos/logs.
+UI **182 archivos / 1.520 tests** y build Release **ARM64** aprobados. WK **800 y
+1200**: estilos/capturas, acorde de 7 cuerdas/capo y bajo, mínimo/máximo, drag y
+teclado/foco; regla de movimiento reducido válida. Regresión de audio/cursores,
+50/150 %, dos wraps A–B silenciados, mezcla, PDF y navegación aprobadas. Revisión
+especializada sin bloqueantes; [validación](guitar-studio/validation.md) registra
+comandos, corridas y límites. Cuatro assets verificados en el bundle.
 
-App del repositorio abierta, PID **15926**. Siguiente comprobación manual:
-PRACTICE → Practice Tools & Track Mixer → mover Volume de cada instrumento durante
-Play, comparar con Mute/Solo y volumen general. Queda pendiente la confirmación
-manual de esos faders en Standalone; el harness usa bridge simulado, WebKit real.
+App del repositorio reabierta, PID **19494**. Próximo recorrido manual: PRACTICE →
+Fretboard → Style Realistic/Schematic y Markers; abrir canción propia, probar acorde,
+pista/bajo, plegado y resize. Falta confirmación visual nativa del usuario y de
+preferencias al reiniciar; los snapshots provienen del harness WebKit real con
+bridge simulado. No se cambió la preferencia global de movimiento reducido del Mac
+(actualmente desactivada); comprobarla activada es manual.
 
-Se conservan pendientes MVP/hardware de guitarra/interfaz NAM+IR+FX, CPU/latencia,
-archivos grandes, arranque sin red/recall y preferencias al reiniciar; PDF overwrite,
-SONiVOX/marca/licencias antes de distribuir. StartupPresetDeferralTests sigue
-heredado y registrado; no se repitió CTest ni A/B para cambios solo UI/MIDI. No cerrar
-aceptación manual por inferencia ni añadir funciones fuera del encargo.
+Se mantienen pendientes MVP/hardware NAM+IR+FX, repertorio amplio/CPU/latencia,
+recall/arranque sin red, PDF overwrite/destinos y licencias/marca/SONiVOX antes de
+distribuir. StartupPresetDeferralTests sigue heredado; no CTest/A-B nuevo para este
+cambio visual. Espaciado uniforme, digitación por beat sin bends/slides/let-ring
+continuos; 8 cuerdas sintéticas en unitarios, GP 7 cuerdas/bajo reales en WK.

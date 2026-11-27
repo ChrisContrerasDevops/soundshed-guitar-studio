@@ -4,11 +4,11 @@ Fase 0, iniciada el 17 de noviembre de 2026; revalidación técnica el 18. Base:
 `a9f4fec1123d51218e090decaceec44c455740b5`. Esta documentación describe el proyecto
 derivado; la referencia técnica upstream se conserva en el resto de `docs/`.
 
-**Estado al 2026-11-25:** Track Mixer incorpora volumen por instrumento 0–100 %,
-independiente del general, conservando PRACTICE/SCORE, mástil, Mute/Solo y demás
-herramientas. Canales MIDI compartidos vinculados y señalados. **1.516 tests UI**,
-ARM64 y WebKit 800/1200 con PCM aprobados. Permanecen pendientes la comprobación
-manual en Standalone y hardware/MVP anteriores; [validación](validation.md).
+**Estado al 2026-11-26:** mástil con estilos Realistic/Schematic, materiales SVG,
+círculos iluminados, etiquetas exclusivas y altura legible según cuerdas. Conserva
+sincronización, PRACTICE/SCORE y mezcla por instrumento. **1.520 pruebas UI**,
+ARM64 y WebKit 800/1200 aprobados; capturas revisadas. Pendientes manuales/hardware
+anteriores y detalle de evidencia en [validación](validation.md).
 
 | Fuente única | Contenido |
 | --- | --- |

@@ -392,12 +392,12 @@
                     <section id="score-fretboard-panel" class="score-fretboard-panel" aria-label="Virtual fretboard">
                       <div class="score-fretboard-header">
                         <h3>Fretboard <span id="score-fretboard-instrument"></span></h3>
-                        <label>Note names <select id="score-fretboard-labels"><option value="none">Off</option><option value="letters">C D E</option><option value="solfege">Do Re Mi</option></select></label>
-                        <label><input id="score-fretboard-frets" type="checkbox" checked /> Fret numbers</label>
+                        <label>Style <select id="score-fretboard-style" aria-label="Fretboard style"><option value="realistic">Realistic</option><option value="schematic">Schematic</option></select></label>
+                        <label>Markers <select id="score-fretboard-labels" aria-label="Active note labels"><option value="frets">Fret numbers</option><option value="letters">Notes · C D E</option><option value="solfege">Notes · Do Re Mi</option><option value="none">Dots only</option></select></label>
                         <button id="score-fretboard-hide" type="button" class="secondary" aria-label="Hide fretboard">Hide</button>
                       </div>
                       <div id="score-fretboard-view" class="score-fretboard-view"></div>
-                      <div id="score-fretboard-resize" class="score-fretboard-resize" role="separator" aria-label="Fretboard height" aria-controls="score-fretboard-view" aria-orientation="horizontal" aria-valuemin="140" aria-valuemax="320" aria-valuenow="190" tabindex="0"></div>
+                      <div id="score-fretboard-resize" class="score-fretboard-resize" role="separator" aria-label="Fretboard height" aria-controls="score-fretboard-view" aria-orientation="horizontal" aria-valuemin="140" aria-valuemax="320" aria-valuenow="210" tabindex="0"></div>
                     </section>
                     <div class="settings-hint practice-tool-tab-hint" id="practice-tool-tab-hint"></div>
                   </div>

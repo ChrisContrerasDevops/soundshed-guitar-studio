@@ -249,3 +249,21 @@ recuperan sus niveles originales. No se añade persistencia global por índice d
 pista. Canales MIDI compartidos se vinculan como Mute/Solo y se indica en UI: la
 API no permite separar sus instrumentos sin cambiar el routing. El slider mantiene
 el mismo nodo DOM durante arrastre y soporta teclado/foco accesible.
+
+## Presentación del mástil — 2026-11-26
+
+Dos estilos persistidos: Realistic (madera oscura con veta SVG, metal, cuerdas
+entorchadas y marcadores perlados) y Schematic (alto contraste y geometría plana).
+Espaciado de trastes regular para lectura, no reproducción física a escala. Se
+muestran siempre números de traste y afinación de cuerda con octava; con capo,
+altura abierta efectiva y referencia a la afinación base en tooltip. Un selector
+exclusivo elige texto de las notas activas: traste, CDE, Do/Re/Mi o puntos. Se leen
+las preferencias anteriores como fallback, sin sobrescribirlas al arrancar.
+
+Notas activas circulares iluminadas; halo de entrada breve, sin pulsación continua,
+sin filtros SVG costosos y con prefers-reduced-motion. Las notas sostenidas retienen
+el nodo; geometría estática independiente. Altura mínima adaptativa por instrumento
+(70 + 28 por separación de cuerdas, limitada a 140–320 px), conservando resize por
+puntero/teclado y preferencia de altura durante sesión. Nombres/trastes legibles en
+oscuro y acordes sin solapamiento para guitarra/bajo/7–8 cuerdas. No se toca el modelo
+ni el adaptador temporal alphaTab, AlphaSynth, DSP, JUCE o backing.
